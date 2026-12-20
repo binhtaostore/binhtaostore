@@ -721,3 +721,12 @@ section[id] {
     min-height: auto;
   }
 }
+
+.legal-note {
+  width: min(var(--max), calc(100% - 32px));
+  margin: -24px auto 0;
+  padding: 0 0 96px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
