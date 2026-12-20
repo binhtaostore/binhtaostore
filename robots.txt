@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://binhtaostore.github.io/binhtaostore/sitemap.xml
+Sitemap: https://binhtaostore.shop/sitemap.xml
