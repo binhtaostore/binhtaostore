@@ -1,0 +1,27 @@
+{
+  "name": "dinh-gia-binh-tao",
+  "productName": "Định giá Bình Táo",
+  "version": "1.0.0",
+  "description": "Công cụ định giá thu mua iPhone của Bình Táo Store",
+  "main": "main.js",
+  "author": "Bình Táo Store",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "shop.binhtaostore.dinhgia",
+    "productName": "Dinh gia Binh Tao",
+    "files": ["main.js", "app/**", "icon.png"],
+    "icon": "icon.png",
+    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "category": "public.app-category.business" },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "shortcutName": "Định giá Bình Táo" }
+  }
+}
