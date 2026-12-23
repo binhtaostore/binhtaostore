@@ -1,5 +1,5 @@
 {
- "stamp": "11:40 ngày 23/12/2026",
+ "stamp": "21:53 ngày 23/12/2026",
  "rooms": [
   {
    "id": "gd",
@@ -14,17 +14,25 @@
      "n": "Bản tin sáng",
      "t": "8:46 hằng ngày",
      "next": "24/12 08:46",
-     "st": "ok",
-     "note": "Chạy tốt sáng 23/12",
+     "st": "warn",
+     "note": "Lần gần nhất chạy tốt lúc 01:46 rạng sáng 23/12 (lệch giờ), lỡ lượt 8:46 sáng 23/12",
      "u": "trig_01NkuUWixMVwgnpXfTG4Wk3P"
     },
     {
      "n": "Nhắc việc",
      "t": "8:03, 14:03, 20:03",
-     "next": "23/12 14:03",
-     "st": "warn",
-     "note": "Lỡ lượt 8:03 sáng 23/12",
+     "next": "24/12 08:03",
+     "st": "ok",
+     "note": "Chạy tốt 20:03 tối 23/12",
      "u": "trig_01GtSDK1XpDta4AwhyfufJR1"
+    },
+    {
+     "n": "Cập nhật Văn phòng 3D",
+     "t": "21:52 hằng ngày",
+     "next": "24/12 21:52",
+     "st": "wait",
+     "note": "Đang chạy lần đầu tối 23/12",
+     "u": "trig_01C25XtbxJeucZuv4Sa6BkcH"
     }
    ]
   },
@@ -66,9 +74,9 @@
     {
      "n": "Theo dõi Facebook + Zalo",
      "t": "2 tiếng/lần, 6:47–20:47",
-     "next": "23/12 12:49",
+     "next": "24/12 06:49",
      "st": "ok",
-     "note": "Chạy tốt 10:49 sáng 23/12. Được tự đăng tối đa 2 bài/ngày và tự trả lời bình luận; tin nhắn chỉ soạn nháp.",
+     "note": "Chạy tốt 20:49 tối 23/12. Được tự đăng tối đa 2 bài/ngày và tự trả lời bình luận; tin nhắn chỉ soạn nháp.",
      "u": "trig_013CRhSQFCFjM9UEihh3zoat"
     }
    ]
@@ -86,7 +94,7 @@
      "t": "Thứ Năm 7:41 (máy PC)",
      "next": "24/12 07:41",
      "st": "warn",
-     "note": "Lần 17/12 nghi chạy rỗng; hướng dẫn cần sửa ở chat gốc. Chỉ soạn, anh duyệt mới hẹn lịch.",
+     "note": "Lần 17/12 chạy chưa tới 1 giây, nghi rỗng; hướng dẫn cần sửa ở chat gốc. Chỉ soạn, anh duyệt mới hẹn lịch.",
      "u": "trig_01FfhZzXXEaTBDb92ozr3ai2"
     },
     {
@@ -134,9 +142,9 @@
     {
      "n": "Kết quả link Shopee",
      "t": "Chủ nhật 18:00",
-     "next": "27/12 18:00",
+     "next": "27/12 18:04",
      "st": "ok",
-     "note": "Chạy tốt 20/12. Chỉ đọc Gmail rồi báo anh.",
+     "note": "Chạy tốt 18:04 ngày 20/12. Chỉ đọc Gmail rồi báo anh.",
      "u": "trig_01VgSgPQ8wXraQfu4G6FYydr"
     }
    ]
