@@ -1,0 +1,177 @@
+{
+ "stamp": "11:40 ngày 23/12/2026",
+ "rooms": [
+  {
+   "id": "gd",
+   "name": "Văn phòng Giám đốc",
+   "who": "Anh Bình: duyệt chiến lược, nội dung và tiền. Hai trợ lý báo cáo cho anh.",
+   "color": "#ff2e7e",
+   "x": -7,
+   "z": -3.6,
+   "boss": "Anh Bình",
+   "tasks": [
+    {
+     "n": "Bản tin sáng",
+     "t": "8:46 hằng ngày",
+     "next": "24/12 08:46",
+     "st": "ok",
+     "note": "Chạy tốt sáng 23/12",
+     "u": "trig_01NkuUWixMVwgnpXfTG4Wk3P"
+    },
+    {
+     "n": "Nhắc việc",
+     "t": "8:03, 14:03, 20:03",
+     "next": "23/12 14:03",
+     "st": "warn",
+     "note": "Lỡ lượt 8:03 sáng 23/12",
+     "u": "trig_01GtSDK1XpDta4AwhyfufJR1"
+    }
+   ]
+  },
+  {
+   "id": "kh",
+   "name": "Phòng Kế hoạch",
+   "who": "ChatGPT: lên ý tưởng, giao việc, đánh giá hiệu quả. Không chạy việc tự động.",
+   "color": "#7b61ff",
+   "x": 0,
+   "z": -3.6,
+   "boss": "ChatGPT",
+   "tasks": []
+  },
+  {
+   "id": "kd",
+   "name": "Phòng Kiểm duyệt",
+   "who": "Bước kiểm tra trước khi đăng: không dùng từ nhạy cảm, không bịa khách thật.",
+   "color": "#e5484d",
+   "x": 7,
+   "z": -3.6,
+   "tasks": [
+    {
+     "n": "Kiểm tra trước khi đăng",
+     "t": "Trong mọi việc đăng bài",
+     "next": "—",
+     "st": "off",
+     "note": "Chưa gắn vào các việc cũ"
+    }
+   ]
+  },
+  {
+   "id": "cs",
+   "name": "Phòng Khách hàng",
+   "who": "Theo dõi khách trên Facebook, Messenger và Zalo.",
+   "color": "#2f7fe0",
+   "x": -10.5,
+   "z": 3.6,
+   "tasks": [
+    {
+     "n": "Theo dõi Facebook + Zalo",
+     "t": "2 tiếng/lần, 6:47–20:47",
+     "next": "23/12 12:49",
+     "st": "ok",
+     "note": "Chạy tốt 10:49 sáng 23/12. Được tự đăng tối đa 2 bài/ngày và tự trả lời bình luận; tin nhắn chỉ soạn nháp.",
+     "u": "trig_013CRhSQFCFjM9UEihh3zoat"
+    }
+   ]
+  },
+  {
+   "id": "nd",
+   "name": "Phòng Nội dung",
+   "who": "Lịch đăng, fanpage, trend và Reels.",
+   "color": "#9b51e0",
+   "x": -3.5,
+   "z": 3.6,
+   "tasks": [
+    {
+     "n": "Lịch đăng Facebook tuần tới",
+     "t": "Thứ Năm 7:41 (máy PC)",
+     "next": "24/12 07:41",
+     "st": "warn",
+     "note": "Lần 17/12 nghi chạy rỗng; hướng dẫn cần sửa ở chat gốc. Chỉ soạn, anh duyệt mới hẹn lịch.",
+     "u": "trig_01FfhZzXXEaTBDb92ozr3ai2"
+    },
+    {
+     "n": "Lô bài fanpage 30/12–5/1",
+     "t": "Chạy 1 lần",
+     "next": "29/12 08:00",
+     "st": "wait",
+     "note": "Soạn và hẹn lịch fanpage",
+     "u": "trig_01XiCPSwSYZfW9VMmRheRtWB"
+    }
+   ]
+  },
+  {
+   "id": "af",
+   "name": "Phòng Affiliate",
+   "who": "Bài Shopee và báo cáo hoa hồng.",
+   "color": "#f08c00",
+   "x": 3.5,
+   "z": 3.6,
+   "tasks": [
+    {
+     "n": "Đăng Shopee cáp Noel",
+     "t": "Chạy 1 lần",
+     "next": "24/12 15:55",
+     "st": "wait",
+     "note": "Tự đăng",
+     "u": "trig_01XbJLFmqw9YgtzYdKu51dHU"
+    },
+    {
+     "n": "Đăng Shopee ốp năm mới",
+     "t": "Chạy 1 lần",
+     "next": "27/12 15:58",
+     "st": "wait",
+     "note": "Tự đăng",
+     "u": "trig_012ZN9CGBiH6HXd5aPG9qbPZ"
+    },
+    {
+     "n": "Đăng Shopee tổng kết 2026",
+     "t": "Chạy 1 lần",
+     "next": "30/12 15:58",
+     "st": "wait",
+     "note": "Tự đăng",
+     "u": "trig_016rrP9PKPEQSUkRdWMLSohz"
+    },
+    {
+     "n": "Kết quả link Shopee",
+     "t": "Chủ nhật 18:00",
+     "next": "27/12 18:00",
+     "st": "ok",
+     "note": "Chạy tốt 20/12. Chỉ đọc Gmail rồi báo anh.",
+     "u": "trig_01VgSgPQ8wXraQfu4G6FYydr"
+    }
+   ]
+  },
+  {
+   "id": "pt",
+   "name": "Phòng Phân tích",
+   "who": "Số liệu Facebook, doanh thu kiếm tiền, khách sang Zalo.",
+   "color": "#14a05a",
+   "x": 10.5,
+   "z": 3.6,
+   "tasks": [
+    {
+     "n": "So số liệu Facebook sau 2 tuần",
+     "t": "Chạy 1 lần",
+     "next": "30/12 09:00",
+     "st": "wait",
+     "note": "Chỉ đọc, cập nhật báo cáo",
+     "u": "trig_01UHEXshByqf8B2Bb7nJHSJ5"
+    },
+    {
+     "n": "Kiểm soát doanh thu",
+     "t": "Dự kiến 21:15 hằng ngày",
+     "next": "—",
+     "st": "off",
+     "note": "Anh chưa duyệt tạo"
+    },
+    {
+     "n": "Người xem → Zalo",
+     "t": "Dự kiến 20:15 hằng ngày",
+     "next": "—",
+     "st": "off",
+     "note": "Dự kiến tạo 30/12"
+    }
+   ]
+  }
+ ]
+}

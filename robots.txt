@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /dinh-gia/
+Disallow: /van-phong/
 
 Sitemap: https://binhtaostore.shop/sitemap.xml
