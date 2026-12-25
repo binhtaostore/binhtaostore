@@ -1,5 +1,5 @@
 {
- "stamp": "21:53 ngày 24/12/2026",
+ "stamp": "21:52 ngày 25/12/2026",
  "rooms": [
   {
    "id": "gd",
@@ -13,25 +13,25 @@
     {
      "n": "Bản tin sáng",
      "t": "8:46 hằng ngày",
-     "next": "25/12 08:46",
+     "next": "26/12 08:46",
      "st": "warn",
-     "note": "Chạy tốt lúc 01:46 rạng sáng 24/12 (lệch giờ), lỡ lượt 8:46 sáng 24/12",
+     "note": "Chạy tốt lúc 01:46 rạng sáng 25/12 (lệch giờ), lỡ lượt 8:46 sáng 25/12",
      "u": "trig_01NkuUWixMVwgnpXfTG4Wk3P"
     },
     {
      "n": "Nhắc việc",
      "t": "8:03, 14:03, 20:03",
-     "next": "25/12 08:03",
+     "next": "26/12 08:03",
      "st": "ok",
-     "note": "Chạy tốt 20:03 tối 24/12",
+     "note": "Chạy tốt 20:03 tối 25/12",
      "u": "trig_01GtSDK1XpDta4AwhyfufJR1"
     },
     {
      "n": "Cập nhật Văn phòng 3D",
      "t": "21:52 hằng ngày",
-     "next": "25/12 21:52",
+     "next": "26/12 21:52",
      "st": "ok",
-     "note": "Đang chạy 21:52 tối 24/12; lần 23/12 đã cập nhật xong",
+     "note": "Đang chạy 21:52 tối 25/12; lần 24/12 đã cập nhật xong",
      "u": "trig_01C25XtbxJeucZuv4Sa6BkcH"
     }
    ]
@@ -74,9 +74,9 @@
     {
      "n": "Theo dõi Facebook + Zalo",
      "t": "2 tiếng/lần, 6:47–20:47",
-     "next": "25/12 06:49",
+     "next": "26/12 06:49",
      "st": "ok",
-     "note": "Chạy tốt 20:49 tối 24/12. Được tự đăng tối đa 2 bài/ngày và tự trả lời bình luận; tin nhắn chỉ soạn nháp.",
+     "note": "Chạy tốt 20:49 tối 25/12. Được tự đăng tối đa 2 bài/ngày và tự trả lời bình luận; tin nhắn chỉ soạn nháp.",
      "u": "trig_013CRhSQFCFjM9UEihh3zoat"
     }
    ]
