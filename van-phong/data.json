@@ -1,5 +1,5 @@
 {
- "stamp": "21:52 ngày 26/12/2026",
+ "stamp": "21:53 ngày 27/12/2026",
  "rooms": [
   {
    "id": "gd",
@@ -13,25 +13,25 @@
     {
      "n": "Bản tin sáng",
      "t": "8:46 hằng ngày",
-     "next": "27/12 08:46",
+     "next": "28/12 08:46",
      "st": "warn",
-     "note": "Chạy tốt lúc 01:46 rạng sáng 26/12 (lệch giờ), lỡ lượt 8:46 sáng 26/12",
+     "note": "Chạy tốt lúc 01:46 rạng sáng 27/12 (lệch giờ), lỡ lượt 8:46 sáng 27/12",
      "u": "trig_01NkuUWixMVwgnpXfTG4Wk3P"
     },
     {
      "n": "Nhắc việc",
      "t": "8:03, 14:03, 20:03",
-     "next": "27/12 08:03",
+     "next": "28/12 08:03",
      "st": "ok",
-     "note": "Chạy tốt 20:03 tối 26/12",
+     "note": "Chạy tốt 20:03 tối 27/12",
      "u": "trig_01GtSDK1XpDta4AwhyfufJR1"
     },
     {
      "n": "Cập nhật Văn phòng 3D",
      "t": "21:52 hằng ngày",
-     "next": "27/12 21:52",
+     "next": "28/12 21:52",
      "st": "ok",
-     "note": "Đang chạy 21:52 tối 26/12; lần 25/12 đã cập nhật xong",
+     "note": "Đang chạy 21:52 tối 27/12; lần 26/12 đã cập nhật xong",
      "u": "trig_01C25XtbxJeucZuv4Sa6BkcH"
     }
    ]
@@ -74,9 +74,9 @@
     {
      "n": "Theo dõi Facebook + Zalo",
      "t": "2 tiếng/lần, 6:47–20:47",
-     "next": "27/12 06:49",
+     "next": "28/12 06:49",
      "st": "ok",
-     "note": "Chạy tốt 20:49 tối 26/12. Được tự đăng tối đa 2 bài/ngày và tự trả lời bình luận; tin nhắn chỉ soạn nháp.",
+     "note": "Chạy tốt 20:49 tối 27/12. Chỉ tự trả lời bình luận khách (tối đa 5/lượt); tin nhắn chỉ soạn nháp.",
      "u": "trig_013CRhSQFCFjM9UEihh3zoat"
     }
    ]
@@ -102,7 +102,7 @@
      "t": "Chạy 1 lần",
      "next": "29/12 08:00",
      "st": "wait",
-     "note": "Soạn và hẹn lịch fanpage",
+     "note": "Chưa chạy; chỉ soạn 7 bài nháp, anh duyệt mới đăng",
      "u": "trig_01XiCPSwSYZfW9VMmRheRtWB"
     }
    ]
@@ -116,43 +116,19 @@
    "z": 3.6,
    "tasks": [
     {
-     "n": "Đăng Shopee ốp năm mới",
-     "t": "Chạy 1 lần",
-     "next": "27/12 15:55",
-     "st": "wait",
-     "note": "Việc mới tạo 24/12; trùng món với việc 15:58 cùng ngày, nghi đăng 2 lần",
-     "u": "trig_019B5e41MSk66H86U1sDveug"
-    },
-    {
-     "n": "Đăng Shopee ốp năm mới (bản cũ)",
-     "t": "Chạy 1 lần",
-     "next": "27/12 15:58",
-     "st": "wait",
-     "note": "Tạo 3/12; trùng món với việc 15:55",
-     "u": "trig_012ZN9CGBiH6HXd5aPG9qbPZ"
-    },
-    {
      "n": "Đăng Shopee củ sạc tổng kết 2026",
      "t": "Chạy 1 lần",
      "next": "30/12 15:55",
      "st": "wait",
-     "note": "Việc mới tạo 24/12; trùng món với việc 15:58 cùng ngày, nghi đăng 2 lần",
+     "note": "Chưa chạy; bản trùng 15:58 không còn trong danh sách",
      "u": "trig_01FHb18zq1cCTftJPxq2EhQB"
-    },
-    {
-     "n": "Đăng Shopee tổng kết 2026 (bản cũ)",
-     "t": "Chạy 1 lần",
-     "next": "30/12 15:58",
-     "st": "wait",
-     "note": "Tạo 3/12; trùng món với việc 15:55",
-     "u": "trig_016rrP9PKPEQSUkRdWMLSohz"
     },
     {
      "n": "Kết quả link Shopee",
      "t": "Chủ nhật 18:00",
-     "next": "27/12 18:04",
+     "next": "03/01 18:04",
      "st": "ok",
-     "note": "Chạy tốt 18:04 ngày 20/12. Chỉ đọc Gmail rồi báo anh.",
+     "note": "Chạy tốt 18:04 tối 27/12. Chỉ đọc Gmail rồi báo anh.",
      "u": "trig_01VgSgPQ8wXraQfu4G6FYydr"
     }
    ]
