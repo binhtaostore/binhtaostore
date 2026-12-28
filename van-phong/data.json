@@ -1,5 +1,5 @@
 {
- "stamp": "21:53 ngày 27/12/2026",
+ "stamp": "21:53 ngày 28/12/2026",
  "rooms": [
   {
    "id": "gd",
@@ -13,26 +13,50 @@
     {
      "n": "Bản tin sáng",
      "t": "8:46 hằng ngày",
-     "next": "28/12 08:46",
+     "next": "29/12 08:46",
      "st": "warn",
-     "note": "Chạy tốt lúc 01:46 rạng sáng 27/12 (lệch giờ), lỡ lượt 8:46 sáng 27/12",
+     "note": "Chạy tốt lúc 01:46 rạng sáng 28/12 (lệch giờ), lỡ lượt 8:46 sáng 28/12",
      "u": "trig_01NkuUWixMVwgnpXfTG4Wk3P"
     },
     {
      "n": "Nhắc việc",
      "t": "8:03, 14:03, 20:03",
-     "next": "28/12 08:03",
+     "next": "29/12 08:03",
      "st": "ok",
-     "note": "Chạy tốt 20:03 tối 27/12",
+     "note": "Chạy tốt 20:03 tối 28/12",
      "u": "trig_01GtSDK1XpDta4AwhyfufJR1"
     },
     {
      "n": "Cập nhật Văn phòng 3D",
      "t": "21:52 hằng ngày",
-     "next": "28/12 21:52",
+     "next": "29/12 21:52",
      "st": "ok",
-     "note": "Đang chạy 21:52 tối 27/12; lần 26/12 đã cập nhật xong",
+     "note": "Đang chạy 21:52 tối 28/12; lần 27/12 đã cập nhật xong",
      "u": "trig_01C25XtbxJeucZuv4Sa6BkcH"
+    },
+    {
+     "n": "Giao ban 10 phòng",
+     "t": "8:25 hằng ngày",
+     "next": "29/12 08:25",
+     "st": "wait",
+     "note": "Mới tạo 28/12, đã kích hoạt lúc 08:25 sáng 28/12 nhưng chưa ghi nhận kết quả chạy",
+     "u": "trig_011BYERo4kNTJMhZW1NqiPgC"
+    },
+    {
+     "n": "Checklist kiểm tra máy",
+     "t": "6:50 hằng ngày",
+     "next": "29/12 06:50",
+     "st": "wait",
+     "note": "Chưa xếp phòng (P. Kỹ thuật). Mới tạo 28/12, đã kích hoạt lúc 08:16 sáng 28/12 nhưng chưa ghi nhận kết quả chạy",
+     "u": "trig_01LDo8PoMPK9byFhiEUMfyPV"
+    },
+    {
+     "n": "Khảo sát giá iPhone cũ",
+     "t": "7:06 hằng ngày",
+     "next": "29/12 07:06",
+     "st": "wait",
+     "note": "Chưa xếp phòng (P. Thu mua). Mới tạo 28/12, đã kích hoạt lúc 08:18 sáng 28/12 nhưng chưa ghi nhận kết quả chạy",
+     "u": "trig_015VmPXpSqZrT7cT2JnKGhaG"
     }
    ]
   },
@@ -44,7 +68,16 @@
    "x": 0,
    "z": -3.6,
    "boss": "ChatGPT",
-   "tasks": []
+   "tasks": [
+    {
+     "n": "Ưu tiên trong ngày",
+     "t": "8:04 hằng ngày",
+     "next": "29/12 08:04",
+     "st": "wait",
+     "note": "Mới tạo 28/12, đã kích hoạt lúc 08:32 sáng 28/12 nhưng chưa ghi nhận kết quả chạy",
+     "u": "trig_018vmLhdhKvfoKWo2fRbzbAy"
+    }
+   ]
   },
   {
    "id": "kd",
@@ -54,6 +87,14 @@
    "x": 7,
    "z": -3.6,
    "tasks": [
+    {
+     "n": "Rà soát bản nháp",
+     "t": "7:45 hằng ngày",
+     "next": "29/12 07:45",
+     "st": "wait",
+     "note": "Mới tạo 28/12, đã kích hoạt lúc 08:28 sáng 28/12 nhưng chưa ghi nhận kết quả chạy",
+     "u": "trig_01QVpV9xjm9Gmgbv9Gqk9PYk"
+    },
     {
      "n": "Kiểm tra trước khi đăng",
      "t": "Trong mọi việc đăng bài",
@@ -72,11 +113,11 @@
    "z": 3.6,
    "tasks": [
     {
-     "n": "Theo dõi Facebook + Zalo",
+     "n": "Trực bình luận Facebook công khai",
      "t": "2 tiếng/lần, 6:47–20:47",
-     "next": "28/12 06:49",
+     "next": "29/12 06:49",
      "st": "ok",
-     "note": "Chạy tốt 20:49 tối 27/12. Chỉ tự trả lời bình luận khách (tối đa 5/lượt); tin nhắn chỉ soạn nháp.",
+     "note": "Chạy tốt 20:49 tối 28/12. Chỉ trả lời bình luận công khai (tối đa 5/lượt); tin nhắn riêng anh tự xử lý.",
      "u": "trig_013CRhSQFCFjM9UEihh3zoat"
     }
    ]
@@ -89,6 +130,22 @@
    "x": -3.5,
    "z": 3.6,
    "tasks": [
+    {
+     "n": "Nghiên cứu Facebook và soạn nháp",
+     "t": "7:37 hằng ngày",
+     "next": "29/12 07:37",
+     "st": "wait",
+     "note": "Mới tạo 28/12, đã kích hoạt lúc 08:26 sáng 28/12 nhưng chưa ghi nhận kết quả chạy",
+     "u": "trig_01XdgYCzXFfAvNTHEWtnmo4S"
+    },
+    {
+     "n": "Xuất bản Facebook sau kiểm duyệt",
+     "t": "10:47 hằng ngày",
+     "next": "29/12 10:48",
+     "st": "ok",
+     "note": "Chạy tốt 10:49 sáng 28/12. Chỉ đăng bài đã qua kiểm duyệt, tối đa 4 bài/7 ngày.",
+     "u": "trig_017Fqozn9iaayFvxUjh5QB6c"
+    },
     {
      "n": "Lịch đăng Facebook tuần tới",
      "t": "Thứ Năm 7:41 (máy PC)",
@@ -116,11 +173,19 @@
    "z": 3.6,
    "tasks": [
     {
+     "n": "Rà soát phụ kiện",
+     "t": "7:20 hằng ngày",
+     "next": "29/12 07:20",
+     "st": "wait",
+     "note": "Mới tạo 28/12, đã kích hoạt lúc 08:24 sáng 28/12 nhưng chưa ghi nhận kết quả chạy",
+     "u": "trig_01NHvJ8t7k5NsTHgSiDTYiiv"
+    },
+    {
      "n": "Đăng Shopee củ sạc tổng kết 2026",
      "t": "Chạy 1 lần",
      "next": "30/12 15:55",
      "st": "wait",
-     "note": "Chưa chạy; bản trùng 15:58 không còn trong danh sách",
+     "note": "Chưa chạy; bài lên lúc 16:00 ngày 30/12",
      "u": "trig_01FHb18zq1cCTftJPxq2EhQB"
     },
     {
@@ -141,6 +206,22 @@
    "x": 10.5,
    "z": 3.6,
    "tasks": [
+    {
+     "n": "Hiệu quả nguồn khách",
+     "t": "7:33 hằng ngày",
+     "next": "29/12 07:33",
+     "st": "wait",
+     "note": "Mới tạo 28/12, đã kích hoạt lúc 08:25 sáng 28/12 nhưng chưa ghi nhận kết quả chạy",
+     "u": "trig_01LK5vwUbJfnyQvFdoHQhVdg"
+    },
+    {
+     "n": "Đối chiếu sổ ngày trước",
+     "t": "7:10 hằng ngày",
+     "next": "29/12 07:10",
+     "st": "wait",
+     "note": "Xếp tạm vào Phân tích (P. Kế toán). Mới tạo 28/12, đã kích hoạt lúc 08:24 sáng 28/12 nhưng chưa ghi nhận kết quả chạy",
+     "u": "trig_01JcvhdJyaRahNFz4QYAFra6"
+    },
     {
      "n": "So số liệu Facebook sau 2 tuần",
      "t": "Chạy 1 lần",
