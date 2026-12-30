@@ -23,4 +23,6 @@ assert.equal((await send(batch)).rows[0].n,12);
 await assert.rejects(send(batch));
 await sql('reset role');
 assert.equal((await db.query("select revision from bt_docs where kind='office'")).rows[0].revision,2);
+await sql('set role authenticated;select bt_pair(null);set role anon');
+await assert.rejects(db.query('select bt_sync($1)', ['a'.repeat(64)]),/unpaired/);
 await db.close();console.log('PASS bridge');

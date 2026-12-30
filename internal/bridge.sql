@@ -12,7 +12,7 @@ language plpgsql security definer set search_path='' as $$
 begin
  if bt.role() is distinct from 'owner' then raise exception 'owner required'; end if;
  if fingerprint is null then
-   delete from bt.bridge;
+   delete from bt.bridge where singleton;
  elsif fingerprint ~ '^[a-f0-9]{64}$' then
    insert into bt.bridge(digest,paired_by,expires)
    values(decode(fingerprint,'hex'),auth.uid(),now()+interval '90 days')
@@ -65,7 +65,7 @@ begin
    matched:=matched+1;
  end loop;
  update public.bt_docs set payload=doc||jsonb_build_object('sync',batch->>'stamp','syncCount',matched) where kind='office';
- update bt.bridge set last_stamp=moment,last_count=matched;
+ update bt.bridge set last_stamp=moment,last_count=matched where singleton and paired_by=b.paired_by;
  return matched;
 end $$;
 revoke all on function public.bt_sync(text,jsonb) from public;
