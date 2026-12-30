@@ -58,3 +58,9 @@ node tests/ui.mjs
 ~~~
 
 Bộ thử dùng PostgreSQL tạm, mô phỏng các hàm nhận dạng và giao diện DOM. Kiểm tra lại luồng mời, TOTP, thu hồi, đặt lại mật khẩu trên dự án đích trước khi đưa dữ liệu kinh doanh vào.
+
+### Trạng thái Claude trên PC
+
+Dùng internal/bridge.sql sau schema.sql trên dự án mới. Trong dữ liệu riêng office, đánh dấu đúng 12 tác vụ bằng source có giá trị claude-pc. Đối chiếu ID với lịch trước khi ghép, giữ trường source nếu nhập lại JSON. Không công bố ID hoặc tệp nội bộ. Lịch tổng hợp truyền riêng mã trạng thái, mã lịch và giờ kế tiếp qua dong-bo.html. Đây là luồng một chiều, không điều khiển tác vụ và không cấp quyền quản trị cho Claude.
+
+Giám đốc ghép một hồ sơ Chrome trong Nhân sự và Agent. Quyền ghi trạng thái lưu tại localStorage của tên miền, độc lập với phiên đăng nhập, hết hạn sau 90 ngày. Không dùng trên máy công cộng. Nút Ngắt đồng bộ thu hồi quyền trên máy chủ, ghép lại sẽ thay máy cũ. Giữ trang web và các script cùng tên miền đáng tin cậy. Kiểm tra quyền bằng trang đồng bộ. Chỉ xác nhận một lượt gửi khi thấy 12/12 và giờ tương ứng ở văn phòng. Những lịch ngoài danh sách giữ mốc dữ liệu cũ. Máy phải bật, Chrome cùng hồ sơ đã ghép và Claude Desktop phải cho phép dùng máy tính. Không có đường ghi dự phòng ra GitHub.

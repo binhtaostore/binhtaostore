@@ -1,0 +1,26 @@
+import {PGlite} from '@electric-sql/pglite';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const db=new PGlite(),sql=s=>db.exec(s);
+await sql(`create role anon;create role authenticated;create schema auth;
+create table auth.users(id uuid primary key);
+create function auth.uid() returns uuid language sql as $$select '00000000-0000-4000-8000-000000000000'::uuid$$;
+create function auth.jwt() returns jsonb language sql as $$select '{"aal":"aal2"}'::jsonb$$;`);
+for(const name of ['schema','bridge'])await sql(readFileSync('internal/'+name+'.sql','utf8'));
+await sql(`insert into auth.users values(auth.uid());insert into bt_members values(auth.uid(),'test','owner');
+insert into bt_docs values('office',jsonb_build_object('rooms',jsonb_build_array(jsonb_build_object('tasks',
+(select jsonb_agg(jsonb_build_object('u','trig_'||i,'source','claude-pc')) from generate_series(1,12) i)))));
+set role authenticated;
+select bt_pair(encode(sha256(convert_to(repeat('a',64),'UTF8')),'hex'));set role anon;`);
+const batch={stamp:new Date(Date.now()+7*3600000).toISOString().slice(0,16)+':00+07:00',tasks:Array.from({length:12},(_,i)=>({u:'trig_'+(i+1),st:'ok',code:'verified',next:'—'}))};
+const send=(b,token='a')=>db.query('select bt_sync($1,$2) n',[token.repeat(64),JSON.stringify(b)]);
+await assert.rejects(sql('select bt_pair(null)'));
+await assert.rejects(send(batch,'b'));
+await assert.rejects(send({...batch,tasks:batch.tasks.slice(1)}));
+await assert.rejects(send({...batch,tasks:batch.tasks.map((t,i)=>i===11?{...t,u:'trig_99'}:t)}));
+await assert.rejects(send({...batch,tasks:batch.tasks.map(t=>({...t,code:'missing'}))}));
+assert.equal((await send(batch)).rows[0].n,12);
+await assert.rejects(send(batch));
+await sql('reset role');
+assert.equal((await db.query("select revision from bt_docs where kind='office'")).rows[0].revision,2);
+await db.close();console.log('PASS bridge');

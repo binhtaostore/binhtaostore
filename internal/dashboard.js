@@ -98,7 +98,7 @@ async function render(){
  $('total').textContent=currency(daily.find(d=>d.day===today)?.total||0);
  table('daily',['Ngày','Đã bán','Doanh thu'],daily.map(d=>[d.day,d.sold,currency(d.total)]));
  const logs=await read(db.from('bt_log').select().order('id',{ascending:false}).limit(50));
- const types={bt_members:'Tài khoản',bt_jobs:'Công việc',bt_docs:'Tài liệu',bt_ledger:'Giao dịch'};
+ const types={bridge:'Đồng bộ PC',bt_members:'Tài khoản',bt_jobs:'Công việc',bt_docs:'Tài liệu',bt_ledger:'Giao dịch'};
  table('logs',['Thời gian','Người thực hiện','Thao tác','Mã'],logs.map(l=>{
  const [type,verb]=l.action.split('.');
  return [stamp(l.created_at),person(l.actor),(verb==='INSERT'?'Thêm ':'Sửa ')+types[type],l.item];
@@ -121,3 +121,20 @@ async function render(){
  }
 }
 try{await render();notice('')}catch{notice('Không tải đủ dữ liệu. Kiểm tra kết nối rồi làm mới.')}
+if(me.role==='owner'){
+ const box=node('details','');
+ box.append(node('summary','Đồng bộ Claude trên PC'),node('p','Chỉ ghép Chrome trên máy cửa hàng. Quyền cập nhật trạng thái hết hạn sau 90 ngày, độc lập với phiên đăng nhập.'));
+ for(const enable of [true,false]){
+ const button=node('button',enable?'Ghép Chrome này':'Ngắt đồng bộ');
+ button.onclick=async()=>{
+ button.disabled=true;
+ try{
+ const {pair}=await import('./pair.js');
+ if(await pair(enable))notice(enable?'Đã ghép Chrome này.':'Đã ngắt đồng bộ.');
+ }catch{notice('Chưa xác nhận thay đổi quyền PC.')}
+ finally{button.disabled=false}
+ };
+ box.append(button,document.createTextNode(' '));
+ }
+ $('team').append(box);
+}

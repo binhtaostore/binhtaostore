@@ -92,9 +92,9 @@ import {guard,loadDoc} from '../internal/auth.js';
 await guard(['owner','manager']);
 {
 const R='https://claude.ai/code/routines/';
-const ST={ok:'Chạy tốt',warn:'Cần để ý',wait:'Chưa chạy lần đầu',off:'Chưa tạo'};
-function start(rooms,stamp){
-if(stamp)document.getElementById('stamp').textContent='Tình trạng tính đến '+stamp;
+const ST={ok:'Đã xác minh',warn:'Cần để ý',wait:'Chưa chạy lần đầu',off:'Chưa tạo'};
+function start(rooms,stamp,sync,syncCount){
+document.getElementById('stamp').textContent=(sync?'Claude · '+syncCount+' lịch lúc '+new Date(sync).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' · ':'')+'Bản gốc '+(stamp||'chưa rõ giờ');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let sel=rooms.find(r=>r.id==='cs')?.id||rooms[0].id;
 
@@ -107,12 +107,12 @@ function panel(){
   document.getElementById('dot').style.background=r.color;
   document.getElementById('rname').textContent=r.name;
   document.getElementById('who').textContent=r.who;
-  document.getElementById('tasks').innerHTML=r.tasks.length?r.tasks.map(t=>`<div class="card"><b>${esc(t.n)}</b><span class="st ${esc(t.st)}">${ST[t.st]}</span><div class="row"><span>Lịch: ${esc(t.t)}</span><span>Lần tới: ${esc(t.next)}</span></div><div class="note">${esc(t.note)}</div>${t.u?`<a class="open" href="${R+encodeURIComponent(t.u)}" target="_blank" rel="noopener">Mở việc này</a>`:''}</div>`).join(''):`<p class="empty">Phòng này không có việc tự động. ChatGPT nhận báo cáo từ Claude và giao việc mới.</p>`;
+  document.getElementById('tasks').innerHTML=r.tasks.length?r.tasks.map(t=>`<div class="card"><b>${esc(t.n)}</b><span class="st ${esc(t.st)}">${ST[t.st]}</span><div class="row"><span>Lịch: ${esc(t.t)}</span><span>Lần tới: ${esc(t.next)}</span></div><div class="note">${esc(t.note)} · ${esc(t.checked?new Date(t.checked).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}):stamp||"Chưa xác minh")}</div>${t.u?`<a class="open" href="${(t.source==='claude-pc'?'https://claude.ai/scheduled-task/':R)+encodeURIComponent(t.u)}" target="_blank" rel="noopener">Mở việc này</a>`:''}</div>`).join(''):`<p class="empty">Phòng này không có việc tự động. ChatGPT nhận báo cáo từ Claude và giao việc mới.</p>`;
   for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.id===sel);
   document.getElementById('c-'+sel).scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
 }
 const all=rooms.flatMap(r=>r.tasks),cnt=k=>all.filter(t=>t.st===k).length;
-document.getElementById('sum').innerHTML=[['Việc đang bật',all.filter(t=>t.u).length],['Chạy tốt',cnt('ok')],['Cần để ý',cnt('warn')],['Chưa chạy lần đầu',cnt('wait')],['Chưa tạo',cnt('off')]].map(([l,v])=>`<span><b>${v}</b>${l}</span>`).join('');
+document.getElementById('sum').innerHTML=[['Có liên kết',all.filter(t=>t.u).length],['Đã xác minh',cnt('ok')],['Cần để ý',cnt('warn')],['Chưa chạy lần đầu',cnt('wait')],['Chưa tạo',cnt('off')]].map(([l,v])=>`<span><b>${v}</b>${l}</span>`).join('');
 panel();
 
 /* ---------- 3D ---------- */
@@ -230,7 +230,7 @@ try{
  const {payload}=await loadDoc('office');
  if(!payload?.rooms?.length)throw Error();
  document.body.hidden=false;
- start(payload.rooms,payload.stamp);
+ start(payload.rooms,payload.stamp,payload.sync,payload.syncCount);
 }catch{
  document.body.replaceChildren('Chưa tải được dữ liệu văn phòng. ',Object.assign(document.createElement('a'),{href:'../quan-tri.html',textContent:'Về điều hành'}));
  document.body.hidden=false;
