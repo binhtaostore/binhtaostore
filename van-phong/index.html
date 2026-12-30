@@ -67,6 +67,26 @@ header p{margin:0;font-size:14px;opacity:.75}
 #aginfo{font-size:14px}
 #agmsg{display:block;margin-top:8px}
 </style>
+<style>
+#btflow{max-width:1240px;margin:8px auto;padding:0 16px;font-size:14px}
+#btflow summary{cursor:pointer;padding:10px 0;font-weight:600}
+#btflow>summary{background:var(--soft);padding:12px 16px;border-radius:14px}
+#btflow article{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0;overflow-wrap:anywhere}
+#btflow ol{padding-left:24px}#btflow li{margin:10px 0;white-space:pre-wrap}
+#btflow form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#btflow :is(input,select,button,textarea){font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;max-width:100%;box-sizing:border-box}
+#btflow textarea{flex:1 1 320px}#btflow button{background:#12685c;color:white;cursor:pointer}
+#btflow button:disabled{opacity:.5}#btflow b{color:var(--pink)}
+</style>
+<details id="btflow"><summary>Điều phối 3 AI · <span id="btcount">Đang tải…</span></summary>
+<p>ChatGPT điều phối · Claude soạn và sửa · Antigravity kiểm tra. Giờ Việt Nam, theo thời điểm ghi nhận.</p>
+<details id="btwrite" hidden><summary>Ghi tiến độ</summary>
+<form id="btform"><input name="job" aria-label="Mã nhiệm vụ" placeholder="BT-YYYYMMDD-01" required pattern="BT-[0-9]{8}-[0-9]{2,4}">
+<select name="step" aria-label="Bước xử lý"></select>
+<textarea name="note" required maxlength="1400" aria-label="Nội dung bước" placeholder="Chủ đề hoặc kết quả đã xác minh, không ghi dữ liệu riêng tư"></textarea>
+<button>Ghi bước</button></form></details>
+<p id="btmsg" role="status"></p><button id="btrefresh">Tải tiến độ</button>
+<div id="btlist"></div><button id="btmore" hidden>Xem thêm nhiệm vụ</button></details>
 <div id="agbar" hidden><button id="agjump">Antigravity · Công nghệ</button><span id="aginfo" role="status"></span></div>
 <nav id="chips" aria-label="Chọn phòng"></nav>
 
@@ -312,6 +332,59 @@ function pick(id){sel=id;panel();window.focusRoom&&window.focusRoom(id)}
 }
 try{
  const {payload}=await loadDoc('office');
+function setupBoard(){
+ const el=id=>document.getElementById(id),root=el('btflow'),form=el('btform'),list=el('btlist');
+ const names=['Tiếp nhận','Claude đã nhận','Claude đã soạn','Antigravity đã kiểm tra','Claude đã sửa','ChatGPT đã duyệt'];
+ const stamp=v=>new Date(v).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
+ const node=(tag,str)=>{const n=document.createElement(tag);n.textContent=str;return n};
+ names.forEach((v,i)=>form.elements.step.add(new Option(i+' · '+v,String(i))));
+ el('btwrite').hidden=member.role!=='owner';
+ if(location.hash==='#nhiemvu')root.open=true;
+ let limit=10,token=0,previous='';
+ async function refresh(){
+  const request=++token;
+  try{
+   const rows=[];
+   for(let offset=0;;offset+=100){
+    const batch=await read(db.from('bt_ai_steps').select('job,step,note,created_at').order('job',{ascending:false}).order('step',{ascending:false}).range(offset,offset+99));
+    rows.push(...batch);if(batch.length<100||rows.length>=6*limit+1)break;
+   }
+   if(token!==request)return;
+   const groups=new Map();
+   for(const row of rows){if(!groups.has(row.job))groups.set(row.job,[]);groups.get(row.job).push(row)}
+   const keys=[...groups.keys()].slice(0,limit);
+   el('btmore').hidden=groups.size<=limit;
+   el('btcount').textContent=keys.length?keys[0]+' · '+names[groups.get(keys[0])[0].step]:'Chưa có nhiệm vụ';
+   const sig=JSON.stringify([limit,rows]);if(previous===sig)return;
+   const open=new Set([...list.querySelectorAll('details[open]')].map(d=>d.dataset.job));
+   const cards=keys.map((key,i)=>{
+    const events=groups.get(key).slice().reverse(),last=events[events.length-1];
+    const card=node('article',''),detail=node('details',''),items=node('ol','');
+    detail.dataset.job=key;detail.open=open.has(key)||i===0;
+    detail.append(node('summary',key+' · '+events[0].note.slice(0,120)));
+    for(const e of events){const li=node('li','');li.append(node('strong',names[e.step]+' · '+stamp(e.created_at)),document.createTextNode('\n'+e.note));items.append(li)}
+    detail.append(items);card.append(node('b',names[last.step]+' · '+stamp(last.created_at)),detail);return card
+   });
+   list.replaceChildren(...cards);previous=sig;
+  }catch{if(token===request)el('btcount').textContent='Không tải được · Kiểm tra phiên đăng nhập'}
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();const {job,step,note}=form.elements,btn=form.querySelector('button');
+  if(!note.value.trim()||btn.disabled)return;
+  const item={job:job.value,step:Number(step.value),note:note.value.trim()};
+  btn.disabled=true;el('btmsg').textContent='Đang lưu…';
+  try{await read(db.from('bt_ai_steps').insert(item).select('job,step').single());
+   el('btmsg').textContent='Đã lưu '+item.job+' · '+names[item.step];
+   if(note.value.trim()===item.note)note.value='';
+  }catch(err){el('btmsg').textContent=err.code==='23505'?'Bước đã tồn tại. Kiểm tra nhật ký.':'Chưa lưu. Kiểm tra bước trước và quyền Giám đốc.'}
+  finally{btn.disabled=false;await refresh()}
+ };
+ el('btrefresh').onclick=refresh;el('btmore').onclick=()=>{limit+=10;refresh()};
+ root.ontoggle=()=>{if(root.open)refresh()};
+ setInterval(()=>{if(!document.hidden)refresh()},30000);refresh();
+}
+setupBoard();
+
  if(!payload?.rooms?.length)throw Error();
  document.body.hidden=false;
  start(payload.rooms,payload.stamp,payload.sync,payload.syncCount);
