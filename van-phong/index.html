@@ -31,7 +31,7 @@ header p{margin:0;font-size:14px;opacity:.75}
 </style>
 <header>
   <a href="../quan-tri.html">← Điều hành</a><h1>Văn phòng 3D Bình Táo Store</h1>
-  <p><span id="stamp"></span> · Kéo để xoay, chụm hoặc cuộn để phóng to, bấm vào phòng để xem việc. Robot đang ngồi gõ phím là đang làm việc, robot ra sân là nghỉ giải lao</p>
+  <p><span id="stamp"></span> · Kéo để xoay, chụm hoặc cuộn để phóng to, bấm vào phòng để xem việc. Robot minh họa hoạt động. Xem kết quả và thời điểm trong từng phòng.</p>
 </header>
 
 <style>
@@ -57,6 +57,17 @@ header p{margin:0;font-size:14px;opacity:.75}
 #chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #chips button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 </style>
+<style>
+#agbar:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;max-width:1240px;margin:auto;padding:6px 16px}
+#agbar button,#agtools button{font:inherit;font-weight:600;cursor:pointer;color:var(--pink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-height:44px}
+#agtools{max-width:660px;margin-top:16px;font-size:15px}
+#agtools summary{cursor:pointer;font-weight:600;padding:10px 0}
+#agtools input{width:100%;padding:12px;border-radius:10px;font:inherit;border:1px solid var(--line);margin:8px 0}
+#agtools button:disabled{opacity:.5}
+#aginfo{font-size:14px}
+#agmsg{display:block;margin-top:8px}
+</style>
+<div id="agbar" hidden><button id="agjump">Antigravity · Công nghệ</button><span id="aginfo" role="status"></span></div>
 <nav id="chips" aria-label="Chọn phòng"></nav>
 
 <style>
@@ -65,7 +76,7 @@ header p{margin:0;font-size:14px;opacity:.75}
 #room h2 i{width:14px;height:14px;border-radius:4px;flex:none}
 #who{margin:4px 0 14px;opacity:.8}
 .list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
-.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.card:not([hidden]){background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
 .card b{font-size:16px}
 .row{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;opacity:.85}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
@@ -82,21 +93,88 @@ header p{margin:0;font-size:14px;opacity:.75}
   <h2><i id="dot"></i><span id="rname"></span></h2>
   <p id="who"></p>
   <div class="list" id="tasks"></div>
+  <div id="agcard" class="card" hidden style="max-width:640px">
+    <b>Kiểm tra trang chủ · Bình Táo Store</b>
+    <span id="agstate" class="st wait">Đang đọc trạng thái…</span>
+    <span id="agnote" class="note"></span>
+    <span id="agexpiry" class="note"></span>
+  </div>
+  <details hidden id="agtools">
+    <summary>Quản lý kết nối Antigravity</summary>
+    <p id="aghelp">Trong trình duyệt của Antigravity, mở <a href="../antigravity.html" target="_blank" rel="noopener noreferrer">trang kiểm tra</a>. Chỉ ghép mã nhận diện hiện trên thiết bị của anh. Quyền gửi kết quả có hiệu lực 90 ngày.</p>
+    <form hidden id="agform" method="post">
+      <label for="aghash">Mã nhận diện công khai của trình duyệt</label>
+      <input id="aghash" required pattern="[a-f0-9]{64}" maxlength="64" spellcheck="false" autocomplete="off">
+      <button>Ghép Antigravity</button>
+    </form>
+    <button hidden id="agunlink">Ngắt Antigravity</button>
+    <output id="agmsg"></output>
+  </details>
   <div id="sum"></div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
 <script type="module">
-import {guard,loadDoc} from '../internal/auth.js';
-await guard(['owner','manager']);
+import {guard,loadDoc,db,read} from '../internal/auth.js';
+const member=await guard(['owner','manager']);
 {
 const R='https://claude.ai/code/routines/';
 const ST={ok:'Đã xác minh',warn:'Cần để ý',wait:'Chưa chạy lần đầu',off:'Chưa tạo'};
 function start(rooms,stamp,sync,syncCount){
 document.getElementById('stamp').textContent=(sync?'Claude · '+syncCount+' lịch lúc '+new Date(sync).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' · ':'')+'Bản gốc '+(stamp||'chưa rõ giờ');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sel=rooms.find(r=>r.id==='cs')?.id||rooms[0].id;
+const ag={id:'bt-antigravity',name:'Phòng Công nghệ',color:'#0d9389',boss:'Antigravity',
+ who:'Google Antigravity · Kiểm tra trang chủ cửa hàng từ trình duyệt đã ghép.',tasks:[]};
+const byId=id=>document.getElementById(id);
+const time=x=>new Date(x).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
+let last=null,seq=0;
+async function refreshAg(){
+ const n=++seq;
+ let state=null;
+ try{state=await read(db.rpc('bt_ag_status'))}catch{}
+ if(n!==seq)return;
+ last=state;
+ let text='Chưa đọc được trạng thái',tone='warn',note='Kiểm tra kết nối rồi tải lại trang.';
+ if(state){
+  if(!state.linked){text='Chưa ghép trình duyệt';tone='wait';note='Chờ Giám đốc ghép trình duyệt Antigravity.'}
+  else if(!state.active){text='Quyền gửi đã hết hiệu lực';note='Giám đốc cần ngắt và ghép lại thiết bị.'}
+  else if(!state.checked){text='Đã ghép · Chờ tín hiệu đầu tiên';tone='wait';note='Chạy kiểm tra trong trình duyệt Antigravity để xác nhận kết nối.'}
+  else{
+   const ok=state.outcome==='ok';
+   tone=ok&&!state.stale?'ok':'warn';
+   text=state.stale?'Kết quả cũ, quá 26 giờ':ok?'Trang chủ phản hồi đúng':'Chưa xác minh được trang chủ';
+   note=(ok?'Tải được HTML và đúng tiêu đề cửa hàng':'Trình duyệt chưa xác nhận được phản hồi hoặc tiêu đề')+' · '+time(state.checked);
+  }
+ }
+ byId('aginfo').textContent=text+(state?.checked?' · '+time(state.checked):'');
+ byId('aginfo').className='st '+tone;
+ byId('agstate').textContent=text;
+ byId('agstate').className='st '+tone;
+ byId('agnote').textContent=note;
+ byId('agform').hidden=member.role!=='owner'||!state||state.linked;
+ byId('agunlink').hidden=member.role!=='owner'||!state?.linked;
+ byId('aghelp').hidden=!!state?.linked;
+ byId('agexpiry').textContent=state?.active?'Quyền gửi đến '+time(state.expires):'';
+}
+async function changeAg(hash){
+ const btn=hash?byId('agform').querySelector('button'):byId('agunlink');
+ if(btn.disabled||member.role!=='owner'||!last||!window.confirm(hash?'Chỉ cho trình duyệt này gửi kết quả kiểm tra trang chủ trong 90 ngày?':'Ngắt kết nối Antigravity và xóa kết quả gần nhất?'))return;
+ btn.disabled=true;
+ try{
+  await read(db.rpc('bt_ag_link',{device_hash:hash}));
+  byId('aghash').value='';
+  byId('agmsg').textContent=hash?'Đã ghép. Chạy kiểm tra từ Antigravity.':'Đã ngắt Antigravity.';
+ }catch{byId('agmsg').textContent='Chưa xác nhận được thay đổi. Kiểm tra lại trạng thái.'}
+ finally{await refreshAg();btn.disabled=false}
+}
+byId('agform').onsubmit=e=>{e.preventDefault();const hash=byId('aghash').value.trim();if(/^[a-f0-9]{64}$/.test(hash))changeAg(hash)};
+byId('agunlink').onclick=()=>changeAg(null);
+byId('agbar').hidden=false;
+byId('agjump').onclick=()=>{pick(ag.id);byId('room').scrollIntoView({block:'nearest'})};
+while(rooms.some(r=>r.id===ag.id))ag.id+='-ext';
+rooms=[...rooms,ag];
+let sel=window.location.hash==='#antigravity'?ag.id:rooms.find(r=>r.id==='cs')?.id||rooms[0].id;
 
 /* ---------- panel ---------- */
 const chips=document.getElementById('chips');
@@ -108,12 +186,18 @@ function panel(){
   document.getElementById('rname').textContent=r.name;
   document.getElementById('who').textContent=r.who;
   document.getElementById('tasks').innerHTML=r.tasks.length?r.tasks.map(t=>`<div class="card"><b>${esc(t.n)}</b><span class="st ${esc(t.st)}">${ST[t.st]}</span><div class="row"><span>Lịch: ${esc(t.t)}</span><span>Lần tới: ${esc(t.next)}</span></div><div class="note">${esc(t.note)} · ${esc(t.checked?new Date(t.checked).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}):stamp||"Chưa xác minh")}</div>${t.u?`<a class="open" href="${(t.source==='claude-pc'?'https://claude.ai/scheduled-task/':R)+encodeURIComponent(t.u)}" target="_blank" rel="noopener">Mở việc này</a>`:''}</div>`).join(''):`<p class="empty">Phòng này không có việc tự động. ChatGPT nhận báo cáo từ Claude và giao việc mới.</p>`;
+  byId('agcard').hidden=r!==ag;
+  byId('agtools').hidden=r!==ag||member.role!=='owner';
+  if(r===ag){byId('tasks').replaceChildren();byId('who').textContent=ag.who;refreshAg()}
   for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.id===sel);
   document.getElementById('c-'+sel).scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
 }
 const all=rooms.flatMap(r=>r.tasks),cnt=k=>all.filter(t=>t.st===k).length;
+document.getElementById('sum').setAttribute('aria-label','Thống kê công việc gốc, không tính lượt kiểm tra web');
 document.getElementById('sum').innerHTML=[['Có liên kết',all.filter(t=>t.u).length],['Đã xác minh',cnt('ok')],['Cần để ý',cnt('warn')],['Chưa chạy lần đầu',cnt('wait')],['Chưa tạo',cnt('off')]].map(([l,v])=>`<span><b>${v}</b>${l}</span>`).join('');
 panel();
+if(sel!==ag.id)refreshAg();
+if(window.THREE)window.setInterval(()=>{if(!document.hidden)refreshAg()},60000);
 
 /* ---------- 3D ---------- */
 if(!window.THREE){document.getElementById('load').textContent='Không tải được thư viện 3D. Danh sách phòng ở bên dưới vẫn dùng được.';}
@@ -129,7 +213,7 @@ sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0008;Object.assign(sun.shad
 const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
 const box=(w,h,d,c,x,y,z,p)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(p||scene).add(m);return m};
 const SC={ok:0x14a05a,warn:0xe0961a,wait:0x2f7fe0,off:0x8a99a3};
-const RR=11;
+const RR=Math.max(11,rooms.length*1.52);
 const ring=new THREE.Mesh(new THREE.RingGeometry(6.6,15.6,96),new THREE.MeshStandardMaterial({color:0xf7f7f5,roughness:.6}));ring.rotation.x=-Math.PI/2;ring.position.y=-.06;ring.receiveShadow=true;scene.add(ring);
 const lawn=new THREE.Mesh(new THREE.CircleGeometry(6.6,64),M(0x86c36f));lawn.rotation.x=-Math.PI/2;lawn.position.y=-.05;lawn.receiveShadow=true;scene.add(lawn);
 const pond=new THREE.Mesh(new THREE.CircleGeometry(1.6,48),new THREE.MeshStandardMaterial({color:0x7fc4e8,roughness:.15,metalness:.1}));pond.rotation.x=-Math.PI/2;pond.position.set(1.2,-.03,.8);scene.add(pond);
@@ -175,7 +259,7 @@ rooms.forEach((r,i)=>{
   const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.18,.36,12),M(0xf2f2f2));pot.position.set(W/2-.45,.2,D/2-.45);g.add(pot);
   const leaf=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),M(0x2f9e6a));leaf.position.set(W/2-.45,.72,D/2-.45);leaf.castShadow=true;g.add(leaf);
   const t=document.createElement('div');t.className='tag';t.dataset.id=r.id;
-  t.innerHTML=`${esc(r.name)}<small>${r.boss?esc(r.boss)+' · ':''}${r.tasks.length} việc</small>`;
+  t.innerHTML=`${esc(r.name)}<small>${r.boss?esc(r.boss)+' · ':''}${r===ag?'Kiểm tra web':r.tasks.length+' việc'}</small>`;
   t.addEventListener('click',()=>pick(r.id));tagBox.appendChild(t);r.tag=t;r.g=g;
 });
 
