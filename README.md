@@ -31,3 +31,30 @@ It can also be deployed to Netlify, Vercel, Cloudflare Pages, or any static host
 ## Customize
 
 Update the phone number, email address, final service prices, and canonical URL in `index.html` before publishing to a production domain.
+
+## Điều hành nội bộ
+
+Mở [đăng nhập](https://binhtaostore.github.io/binhtaostore/admin-login.html) để vào bảng điều hành. Tài khoản cá nhân cần ứng dụng TOTP. Sau khi nhận lời mời, đặt mật khẩu rồi đăng nhập và quét mã QR lần đầu. Dùng một tab cho cả phiên. Khi quên mật khẩu, yêu cầu liên kết rồi mở liên kết trong cùng tab và trình duyệt. Không chia sẻ liên kết. Nếu mất thiết bị TOTP, chủ dự án phải xác minh người dùng trước khi xử lý trong Supabase Auth.
+
+### Thiết lập trên một dự án trống
+
+1. Chạy internal/schema.sql một lần. Tắt đăng ký công khai, bật TOTP. Cấu hình Site URL tới admin-login.html, thêm URL đó với hậu tố ?reset=1 vào danh sách chuyển hướng. Kiểm tra dịch vụ SMTP cho email bên ngoài nhóm dự án.
+2. Trong internal/config.js chỉ dùng URL dự án và khóa publishable. Tuyệt đối không đưa khóa bí mật, mật khẩu, token phiên hoặc dữ liệu vận hành vào GitHub hay Pages.
+3. Mời chủ cửa hàng qua Supabase Auth. Đối chiếu UUID đúng người rồi chạy SQL trong Dashboard riêng, thay UUID bằng giá trị thực. Không tự cấp quyền cho người đăng ký đầu tiên.
+
+~~~sql
+insert into public.bt_members(id,label,role) values ('UUID','Giám đốc','owner');
+~~~
+
+4. Mời từng nhân sự trong Auth, dùng UUID trong mục Nhân sự để cấp quyền hoặc khóa. Giám đốc quản lý quyền. Quản lý và Giám đốc xem báo cáo, nhật ký, văn phòng, giao việc, cập nhật bảng giá và nhập bán. Bán hàng xem giá, tồn và ghi bán. Kỹ thuật xem tồn và việc được giao. Agent dùng danh tính riêng chỉ đọc và cập nhật trạng thái, kết quả việc được giao. Agent không yêu cầu TOTP, không dùng vai trò này cho nhân viên. Không chia sẻ tài khoản chủ. Quyền thực thi nằm tại PostgreSQL.
+5. Cập nhật văn phòng từ JSON riêng trong bảng điều hành. Không ghi van-phong/data.json lên repo. Danh sách phòng là bản chụp tại thời điểm cập nhật. Không tự đồng bộ dịch vụ bên ngoài. Giá mẫu tính theo nghìn đồng, chỉ công bố sau khi rà soát. Bảng giá lưu trên trình duyệt đời cũ không được tự tải lên. Tổng tiền bán nhập theo đồng cho cả dòng hàng. Báo cáo lấy từ giao dịch ghi sổ, theo múi giờ Việt Nam. Nhật ký chỉ ghi các thay đổi dữ liệu. Danh sách kho, thành viên và việc chịu giới hạn dòng của Data API.
+
+### Kiểm thử cục bộ
+
+~~~sh
+npm install --no-save --ignore-scripts @electric-sql/pglite@0.3.14 jsdom@26
+node tests/permissions.mjs
+node tests/ui.mjs
+~~~
+
+Bộ thử dùng PostgreSQL tạm, mô phỏng các hàm nhận dạng và giao diện DOM. Kiểm tra lại luồng mời, TOTP, thu hồi, đặt lại mật khẩu trên dự án đích trước khi đưa dữ liệu kinh doanh vào.

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin Login | Bình Táo Store</title>
+    <title>Đăng nhập | Bình Táo Store</title>
     <meta name="description" content="Trang đăng nhập quản trị Bình Táo Store.">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#050505">
@@ -355,7 +355,7 @@
         text-decoration: underline;
       }
 
-      /* Responsive: tablet và mobile chuyển về 1 cột để dễ đọc, dễ thao tác. */
+      /* Đa thiết bị: tablet và mobile chuyển về 1 cột để dễ đọc, dễ thao tác. */
       @media (max-width: 920px) {
         .page-shell {
           align-items: start;
@@ -401,7 +401,7 @@
           border-radius: 24px;
         }
       }
-    </style>
+    [hidden]{display:none!important} #msg{line-height:1.6} #exit,#recover{background:none;border:0;color:inherit;text-decoration:underline;padding:12px 0;cursor:pointer} #qr{background:white;padding:10px;max-width:100%}</style>
   </head>
   <body>
     <main class="page-shell">
@@ -411,22 +411,22 @@
             <img src="assets/logo.svg" alt="" width="44" height="44">
             <span>Bình Táo Store</span>
           </a>
-          <p class="eyebrow">Admin Dashboard</p>
+          <p class="eyebrow">Điều hành nội bộ</p>
           <h1 id="page-title">Quản trị cửa hàng.</h1>
-          <p class="intro-copy">Đăng nhập để quản lý nội dung, dịch vụ, lịch hẹn và thông tin vận hành của Bình Táo Store.</p>
+          <p class="intro-copy">Đăng nhập để quản lý bảng giá, kho hàng và công việc của Bình Táo Store.</p>
 
           <div class="status-list" aria-label="Thông tin nhanh">
             <article class="status-card">
-              <strong>Secure</strong>
+              <strong>Xác thực</strong>
               <span>Giao diện đăng nhập riêng cho quản trị viên.</span>
             </article>
             <article class="status-card">
-              <strong>Responsive</strong>
+              <strong>Đa thiết bị</strong>
               <span>Tối ưu cho desktop, tablet và điện thoại.</span>
             </article>
             <article class="status-card">
-              <strong>Fast</strong>
-              <span>Trang tĩnh nhẹ, không cần framework.</span>
+              <strong>Phân quyền</strong>
+              <span>Mỗi người chỉ truy cập đúng phạm vi được giao.</span>
             </article>
           </div>
         </section>
@@ -437,80 +437,18 @@
               <h2 id="login-title">Đăng nhập</h2>
               <p>Nhập tài khoản quản trị để tiếp tục.</p>
             </div>
-            <span class="secure-badge" aria-label="Kết nối bảo mật">● SSL</span>
-          </div>
-
-          <form id="admin-login-form" novalidate>
-            <div class="form-group">
-              <label for="email">Email hoặc tên đăng nhập</label>
-              <input id="email" name="email" type="text" autocomplete="username" placeholder="admin@binhtaostore.vn" required>
-            </div>
-
-            <div class="form-group">
-              <label for="password">Mật khẩu</label>
-              <div class="field">
-                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required minlength="6">
-                <button class="password-toggle" type="button" data-toggle-password aria-controls="password" aria-label="Hiện mật khẩu">Hiện</button>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <label class="remember" for="remember">
-                <input id="remember" name="remember" type="checkbox">
-                <span>Ghi nhớ đăng nhập</span>
-              </label>
-              <a class="forgot-link" href="mailto:0865158979?subject=Reset%20Admin%20Password">Quên mật khẩu?</a>
-            </div>
-
-            <button class="submit-button" type="submit">Vào trang quản trị</button>
-            <p class="message" id="form-message" role="status" aria-live="polite"></p>
-          </form>
-
-          <p class="card-footer">Lưu ý: đây là giao diện đăng nhập tĩnh. Cần backend hoặc dịch vụ xác thực riêng trước khi dùng cho quản trị thật.</p>
-        </section>
-      </div>
-    </main>
-
-    <script>
-      // Lấy các phần tử cần tương tác trong form đăng nhập.
-      const loginForm = document.querySelector("#admin-login-form");
-      const passwordInput = document.querySelector("#password");
-      const passwordToggle = document.querySelector("[data-toggle-password]");
-      const formMessage = document.querySelector("#form-message");
-
-      // Cho phép quản trị viên hiện/ẩn mật khẩu khi nhập trên mobile hoặc desktop.
-      passwordToggle.addEventListener("click", () => {
-        const isHidden = passwordInput.type === "password";
-        passwordInput.type = isHidden ? "text" : "password";
-        passwordToggle.textContent = isHidden ? "Ẩn" : "Hiện";
-        passwordToggle.setAttribute("aria-label", isHidden ? "Ẩn mật khẩu" : "Hiện mật khẩu");
-      });
-
-      // Kiểm tra dữ liệu phía client để UX tốt hơn; không thay thế xác thực backend.
-      loginForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-
-        const formData = new FormData(loginForm);
-        const username = String(formData.get("email") || "").trim();
-        const password = String(formData.get("password") || "").trim();
-
-        formMessage.className = "message";
-
-        if (!username || !password) {
-          formMessage.textContent = "Vui lòng nhập đầy đủ tài khoản và mật khẩu.";
-          formMessage.classList.add("is-error");
-          return;
-        }
-
-        if (password.length < 6) {
-          formMessage.textContent = "Mật khẩu cần có ít nhất 6 ký tự.";
-          formMessage.classList.add("is-error");
-          return;
-        }
-
-        formMessage.textContent = "Giao diện đã sẵn sàng. Hãy kết nối backend để đăng nhập thật.";
-        formMessage.classList.add("is-success");
-      });
-    </script>
-  </body>
-</html>
+</div>
+<form id="login" method="post">
+<fieldset id="fields" disabled style="border:0;padding:0;margin:0;min-width:0">
+<div id="credentials">
+<div id="emailGroup" class="form-group"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+<div class="form-group"><label for="password">Mật khẩu</label><div class="field"><input id="password" type="password" autocomplete="current-password" required><button type="button" class="password-toggle" id="toggle">Hiện</button></div></div>
+<button id="recover" type="button" class="forgot-link">Quên mật khẩu?</button>
+</div>
+<img id="qr" width="220" alt="Mã QR xác thực" hidden>
+<input id="code" aria-label="Mã xác thực" placeholder="Mã xác thực" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" hidden>
+<button class="submit-button" id="submit">Đăng nhập</button>
+<button type="button" id="exit">Thoát phiên</button>
+</fieldset>
+<p id="msg" role="status">Đang kiểm tra kết nối…</p></form>
+</section></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script><script type="module" src="internal/login.js"></script></body></html>

@@ -9,8 +9,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Định giá">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="/dinh-gia/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/dinh-gia/icon-180.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
 <title>Định giá Bình Táo</title>
 <style>
   :root { --bg:#f4f5f2; --card:#fff; --ink:#1b1f1c; --muted:#6b726d; --line:#e3e6e1; --green:#166534; --green-soft:#e7f3ea; --red:#b42318; }
@@ -57,10 +57,10 @@
   .unit { color:var(--muted); font-size:14px; }
 </style>
 </head>
-<body>
-<header><h1 id="title">Định giá thu mua</h1></header>
+<body hidden><style>body[hidden]{display:none!important}</style>
+<header><a href="../quan-tri.html">← Điều hành</a><h1 id="title">Định giá thu mua</h1></header>
 
-<main id="tab-dinhgia">
+<main id="tab-dinhgia"><strong id="sample"></strong>
   <section class="card">
     <h2>Máy</h2>
     <div class="row"><label for="model">Dòng máy</label><select id="model"></select></div>
@@ -108,7 +108,7 @@
     <h2>Giá thu máy đẹp (nghìn đồng)</h2>
     <div id="models"></div>
     <button class="btn" id="addModel">+ Thêm dòng máy</button>
-    <div class="note">Giá có sẵn chỉ là giá mẫu. Anh sửa lại theo giá thu thực tế. Bảng giá chỉ lưu trên máy này, không gửi đi đâu.</div>
+    <div class="note"><button class="btn" id="publish">Lưu bảng giá</button><span id="feedback" role="status"></span></div>
   </section>
   <section class="card">
     <h2>Mức trừ (% giá máy đẹp)</h2>
@@ -128,7 +128,12 @@
   <button data-tab="banggia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>Bảng giá</button>
 </nav>
 
-<script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script>
+<script type="module">
+import {guard,loadDoc,saveDoc} from '../internal/auth.js';
+const me=await guard(['owner','manager','sales']);
+const doc=await loadDoc('prices').catch(()=>{location.replace('../quan-tri.html');throw Error()});
+document.body.hidden=false;
 (function () {
   // GIÁ MẪU: không phải giá thị trường, anh Bình sửa trong tab Bảng giá.
   const SAMPLE_MODELS = [
@@ -149,13 +154,24 @@
     battery: 5, faceid: 20, camera: 10, repaired: 8, storageStep: 8, scrap: 15, margin: 10
   };
 
-  const KEY = 'binhtao-dinhgia-v1';
-  let data;
-  try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { data = null; }
-  if (!data || !Array.isArray(data.models)) data = { models: SAMPLE_MODELS.map(m => ({ ...m })), rates: { ...SAMPLE_RATES } };
-  data.rates = { ...SAMPLE_RATES, ...data.rates };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
-
+  let data=doc.payload;
+  if(!data){
+    if(me.role==='sales'){document.body.replaceChildren('Chưa công bố bảng giá. ',Object.assign(document.createElement('a'),{href:'../quan-tri.html',textContent:'Về điều hành'}));return}
+    document.getElementById('sample').textContent='Giá mẫu • Chưa công bố';
+    data={models:SAMPLE_MODELS.map(m=>({...m})),rates:{...SAMPLE_RATES}};
+  }
+  const save=()=>{$('feedback').textContent='Có thay đổi chưa lưu'};
+  if(me.role==='sales')document.querySelector('[data-tab="banggia"]').remove();
+  document.getElementById('publish').onclick=async e=>{
+    if(!data.models.length||data.models.some(m=>!m.name.trim()||m.price<0)||Object.values(data.rates).some(v=>v<0||v>100)){
+      $('feedback').textContent='Kiểm tra tên, giá máy và tỷ lệ từ 0 đến 100%';return;
+    }
+    e.target.disabled=true;
+    const snapshot=structuredClone(data);
+    try{await saveDoc(doc,snapshot);$('sample').textContent='';$('feedback').textContent=JSON.stringify(data)===JSON.stringify(snapshot)?'Đã lưu':'Có thay đổi chưa lưu'}
+    catch{$('feedback').textContent='Chưa lưu được. Kiểm tra mạng hoặc tải lại bảng giá mới nhất.'}
+    finally{e.target.disabled=false}
+  };
   const $ = id => document.getElementById(id);
   const state = { storage: 0, screen: 'ok', body: 'ok' };
 
@@ -272,7 +288,7 @@
   seg($('storage'), STORAGE, 'storage'); seg($('screen'), SCREEN, 'screen'); seg($('body'), BODY, 'body');
   fillModels(); renderPriceTab(); calc();
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/dinh-gia/sw.js', { scope: '/dinh-gia/' }).catch(() => {});
+
 })();
 </script>
 </body>

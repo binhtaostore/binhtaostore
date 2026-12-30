@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Điều hành • Bình Táo Store</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#16263c;font:16px/1.5 system-ui,sans-serif}
+header{background:#10223b;color:white}main,header div{width:min(1140px,94%);margin:auto;padding:22px 0}
+header div,nav,form,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header strong{margin-right:auto;font-size:20px}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;margin:6px 0 16px}h2{font-size:19px;margin:0 0 12px}
+section{padding:22px;border:1px solid #dde3ed;border-radius:18px;background:white;min-width:0;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin:18px 0}
+input,select,button,a{font:inherit;color:inherit;padding:10px 14px;border-radius:10px;border:1px solid #cbd5e1;background:white;max-width:100%}
+button,a{background:#1649a5;color:white;cursor:pointer;border:0;text-decoration:none;font-weight:600}
+button:hover,a:hover{background:#103375}button:disabled{opacity:.5}input,select{flex:1;min-width:min(148px,100%)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:10px 5px;border-bottom:1px solid #ebeff4;overflow-wrap:anywhere}
+.row{padding:14px 0;border-top:1px solid #e2e8f0;overflow-wrap:anywhere}.row b{width:100%}
+small,p{color:#475569}#notice{position:sticky;top:0;background:#fff3ce;padding:12px;border-radius:10px}#notice:empty,[hidden]{display:none!important}
+#total{color:#096b54;font-size:26px;font-weight:700}details{margin:14px 0}summary{cursor:pointer}
+</style></head><body>
+<header><div><strong>Bình Táo Store</strong><span id="me"></span><button id="exit">Đăng xuất</button></div></header>
+<main><h1>Điều hành cửa hàng</h1><p id="notice" role="status">Đang xác minh tài khoản…</p>
+<nav><a id="prices" href="dinh-gia/" hidden>Định giá thu mua</a><a id="office" href="van-phong/" hidden>Văn phòng 3D</a><button id="refresh">Làm mới</button></nav>
+<div class="grid">
+<section id="report" hidden><h2>Doanh thu hôm nay</h2><div id="total"></div><small>Giờ Việt Nam • 30 ngày có giao dịch gần nhất</small><div id="daily"></div></section>
+<section id="stock" hidden><h2>Tồn kho</h2>
+<form id="move" hidden><select aria-label="Loại giao dịch" name="type"><option value="sale">Bán hàng</option></select>
+<input name="sku" placeholder="Mã hàng" required maxlength="80"><input name="qty" type="number" min="1" max="100000" required placeholder="Số lượng">
+<input name="amount" type="number" min="1" max="999999999999" required placeholder="Tổng tiền (đồng)"><button>Ghi sổ</button></form>
+<div id="items"></div></section>
+<section id="tasks" hidden><h2>Công việc</h2>
+<form id="assign" hidden><select name="person" aria-label="Người thực hiện" required></select><input name="title" maxlength="300" required placeholder="Nội dung việc"><button>Giao việc</button></form><div id="jobs"></div></section>
+<section id="team" hidden><h2>Nhân sự và Agent</h2><div id="members"></div>
+<details id="access" hidden><summary>Thêm hoặc sửa quyền</summary>
+<p>Dùng UUID của tài khoản đã xác minh trong Supabase Auth. Chọn một người trong danh sách để chỉnh sửa.</p>
+<form id="grant"><input name="uid" required placeholder="UUID tài khoản"><input name="label" required maxlength="80" placeholder="Tên hiển thị"><select name="role" aria-label="Vai trò"></select><button>Lưu quyền</button></form></details>
+<details><summary>Cập nhật văn phòng 3D</summary><p>Chọn bản dữ liệu JSON có danh sách rooms. Thao tác này thay thế bản hiện tại.</p>
+<form id="upload"><input type="file" name="file" required accept=".json"><button>Cập nhật</button></form></details></section>
+</div>
+<section id="history" hidden><h2>Nhật ký gần nhất</h2><div id="logs"></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" integrity="sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh" crossorigin="anonymous"></script><script type="module" src="internal/dashboard.js"></script></body></html>
