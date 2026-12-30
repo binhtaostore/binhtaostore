@@ -31,12 +31,15 @@ header p{margin:0;font-size:14px;opacity:.75}
 </style>
 <header>
   <a href="../quan-tri.html">← Điều hành</a><h1>Văn phòng 3D Bình Táo Store</h1>
-  <p><span id="stamp"></span> · Kéo để xoay, chụm hoặc cuộn để phóng to, bấm vào phòng để xem việc. Robot minh họa hoạt động. Xem kết quả và thời điểm trong từng phòng.</p>
+  <p><span id="stamp"></span><span id="sceneHelp"> · Kéo để xoay, chụm hoặc cuộn để phóng to, bấm vào phòng để xem việc. Robot minh họa hoạt động. Xem kết quả và thời điểm trong từng phòng.</span></p>
 </header>
 
 <style>
 #stage{position:relative;height:min(62vh,620px);min-height:360px;max-width:1240px;margin:0 auto;touch-action:none;cursor:grab}
 #stage.drag{cursor:grabbing}
+#stage[hidden]{display:none}
+#stage[hidden] ~ #chips{flex-wrap:wrap;scroll-snap-type:none}
+#stage[hidden] ~ #chips button{max-width:100%;overflow-wrap:anywhere}
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .tag{position:absolute;transform:translate(-50%,-100%);background:var(--soft);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:10px;padding:4px 9px;font:600 13px/1.2 Inter,sans-serif;white-space:nowrap;pointer-events:auto;cursor:pointer;transition:transform .15s}
@@ -121,9 +124,9 @@ header p{margin:0;font-size:14px;opacity:.75}
   </div>
   <details hidden id="agtools">
     <summary>Quản lý kết nối Antigravity</summary>
-    <p id="aghelp">Trong trình duyệt của Antigravity, mở <a href="../antigravity.html" target="_blank" rel="noopener noreferrer">trang kiểm tra</a>. Chỉ ghép mã nhận diện hiện trên thiết bị của anh. Quyền gửi kết quả có hiệu lực 90 ngày.</p>
+    <p id="aghelp">Chỉ ghép mã nhận diện công khai do Antigravity cung cấp trên máy của anh. Nếu dùng trình duyệt, mở <a href="../antigravity.html" target="_blank" rel="noopener noreferrer">trang kiểm tra</a> trong đúng hồ sơ của Antigravity. Quyền gửi kết quả có hiệu lực 90 ngày.</p>
     <form hidden id="agform" method="post">
-      <label for="aghash">Mã nhận diện công khai của trình duyệt</label>
+      <label for="aghash">Mã nhận diện công khai của thiết bị</label>
       <input id="aghash" required pattern="[a-f0-9]{64}" maxlength="64" spellcheck="false" autocomplete="off">
       <button>Ghép Antigravity</button>
     </form>
@@ -145,7 +148,7 @@ function start(rooms,stamp,sync,syncCount){
 document.getElementById('stamp').textContent=(sync?'Claude · '+syncCount+' lịch lúc '+new Date(sync).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' · ':'')+'Bản gốc '+(stamp||'chưa rõ giờ');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ag={id:'bt-antigravity',name:'Phòng Công nghệ',color:'#0d9389',boss:'Antigravity',
- who:'Google Antigravity · Kiểm tra trang chủ cửa hàng từ trình duyệt đã ghép.',tasks:[]};
+ who:'Google Antigravity · Kiểm tra trang chủ cửa hàng từ thiết bị đã ghép.',tasks:[]};
 const byId=id=>document.getElementById(id);
 const time=x=>new Date(x).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
 let last=null,seq=0;
@@ -157,14 +160,14 @@ async function refreshAg(){
  last=state;
  let text='Chưa đọc được trạng thái',tone='warn',note='Kiểm tra kết nối rồi tải lại trang.';
  if(state){
-  if(!state.linked){text='Chưa ghép trình duyệt';tone='wait';note='Chờ Giám đốc ghép trình duyệt Antigravity.'}
+  if(!state.linked){text='Chưa ghép thiết bị';tone='wait';note='Chờ Giám đốc ghép thiết bị chạy Antigravity.'}
   else if(!state.active){text='Quyền gửi đã hết hiệu lực';note='Giám đốc cần ngắt và ghép lại thiết bị.'}
-  else if(!state.checked){text='Đã ghép · Chờ tín hiệu đầu tiên';tone='wait';note='Chạy kiểm tra trong trình duyệt Antigravity để xác nhận kết nối.'}
+  else if(!state.checked){text='Đã ghép · Chờ tín hiệu đầu tiên';tone='wait';note='Chạy kiểm tra từ thiết bị đã ghép để xác nhận kết nối.'}
   else{
    const ok=state.outcome==='ok';
    tone=ok&&!state.stale?'ok':'warn';
    text=state.stale?'Kết quả cũ, quá 26 giờ':ok?'Trang chủ phản hồi đúng':'Chưa xác minh được trang chủ';
-   note=(ok?'Tải được HTML và đúng tiêu đề cửa hàng':'Trình duyệt chưa xác nhận được phản hồi hoặc tiêu đề')+' · '+time(state.checked);
+   note=(ok?'Tải được HTML và đúng tiêu đề cửa hàng':'Thiết bị chưa xác nhận được phản hồi hoặc tiêu đề')+' · '+time(state.checked);
   }
  }
  byId('aginfo').textContent=text+(state?.checked?' · '+time(state.checked):'');
@@ -179,7 +182,7 @@ async function refreshAg(){
 }
 async function changeAg(hash){
  const btn=hash?byId('agform').querySelector('button'):byId('agunlink');
- if(btn.disabled||member.role!=='owner'||!last||!window.confirm(hash?'Chỉ cho trình duyệt này gửi kết quả kiểm tra trang chủ trong 90 ngày?':'Ngắt kết nối Antigravity và xóa kết quả gần nhất?'))return;
+ if(btn.disabled||member.role!=='owner'||!last||!window.confirm(hash?'Chỉ cho thiết bị này gửi kết quả kiểm tra trang chủ trong 90 ngày?':'Ngắt kết nối Antigravity và xóa kết quả gần nhất?'))return;
  btn.disabled=true;
  try{
   await read(db.rpc('bt_ag_link',{device_hash:hash}));
@@ -217,13 +220,22 @@ document.getElementById('sum').setAttribute('aria-label','Thống kê công vi�
 document.getElementById('sum').innerHTML=[['Có liên kết',all.filter(t=>t.u).length],['Đã xác minh',cnt('ok')],['Cần để ý',cnt('warn')],['Chưa chạy lần đầu',cnt('wait')],['Chưa tạo',cnt('off')]].map(([l,v])=>`<span><b>${v}</b>${l}</span>`).join('');
 panel();
 if(sel!==ag.id)refreshAg();
-if(window.THREE)window.setInterval(()=>{if(!document.hidden)refreshAg()},60000);
+// Keep status updates independent of graphics support.
+const refreshVisible=()=>{if(!document.hidden)refreshAg()};
+window.setInterval(refreshVisible,60000);
+document.addEventListener('visibilitychange',refreshVisible);
 
 /* ---------- 3D ---------- */
-if(!window.THREE){document.getElementById('load').textContent='Không tải được thư viện 3D. Danh sách phòng ở bên dưới vẫn dùng được.';}
-else{
-const stage=document.getElementById('stage'),cv=document.getElementById('scene'),tagBox=document.getElementById('tags');
-const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+const stage=byId('stage'),cv=byId('scene'),tagBox=byId('tags');
+let ren;
+if(window.THREE){
+  try{ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}
+  catch{ /* WebGL can be unavailable even when Three.js loaded successfully. */ }
+}
+if(!ren){
+  stage.hidden=true;
+  byId('sceneHelp').textContent=' · Không tải được mô hình 3D trên trình duyệt này. Chọn phòng bên dưới để xem kết quả và lịch chạy.';
+}else{
 ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(40,1,.1,200);
