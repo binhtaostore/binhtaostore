@@ -104,7 +104,7 @@ header p{margin:0;font-size:14px;opacity:.75}
 .row{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;opacity:.85}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
 .st::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.wait{color:var(--wait)}.off{color:var(--off)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.wait{color:var(--wait)}.off,.paused{color:var(--off)}.unknown{color:var(--warn)}
 .note{font-size:14px}
 .open{justify-self:start;margin-top:4px;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--pink);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
 .open:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -143,9 +143,16 @@ import {guard,loadDoc,db,read} from '../internal/auth.js';
 const member=await guard(['owner','manager']);
 {
 const R='https://claude.ai/code/routines/';
-const ST={ok:'Đã xác minh',warn:'Cần để ý',wait:'Chưa chạy lần đầu',off:'Chưa tạo'};
+const ST={paused:'Tạm dừng',unknown:'Chưa xác định',ok:'Đã xác minh',warn:'Cần để ý',wait:'Chưa chạy lần đầu',off:'Chưa tạo'};
 function start(rooms,stamp,sync,syncCount){
-document.getElementById('stamp').textContent=(sync?'Claude · '+syncCount+' lịch lúc '+new Date(sync).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' · ':'')+'Bản gốc '+(stamp||'chưa rõ giờ');
+// Keep historical one-off records in storage, outside the current roster.
+rooms=rooms.map(r=>({...r,tasks:r.tasks.filter(t=>!t.archived).map(t=>
+ t.code==='paused'||t.code==='unknown'?{...t,st:t.code}:t)}));
+const scheduled=rooms.flatMap(r=>r.tasks).filter(t=>t.u);
+const checked=scheduled.filter(t=>sync&&t.checked===sync).length;
+document.getElementById('stamp').textContent=sync?
+ 'Claude · '+Math.min(checked,syncCount??checked)+'/'+scheduled.length+' lịch đồng bộ lúc '+new Date(sync).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):
+ 'Bản gốc '+(stamp||'chưa rõ giờ');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ag={id:'bt-antigravity',name:'Phòng Công nghệ',color:'#0d9389',boss:'Antigravity',
  who:'Google Antigravity · Kiểm tra trang chủ cửa hàng từ thiết bị đã ghép.',tasks:[]};
@@ -208,7 +215,7 @@ function panel(){
   document.getElementById('dot').style.background=r.color;
   document.getElementById('rname').textContent=r.name;
   document.getElementById('who').textContent=r.who;
-  document.getElementById('tasks').innerHTML=r.tasks.length?r.tasks.map(t=>`<div class="card"><b>${esc(t.n)}</b><span class="st ${esc(t.st)}">${ST[t.st]}</span><div class="row"><span>Lịch: ${esc(t.t)}</span><span>Lần tới: ${esc(t.next)}</span></div><div class="note">${esc(t.note)} · ${esc(t.checked?new Date(t.checked).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}):stamp||"Chưa xác minh")}</div>${t.u?`<a class="open" href="${(t.source==='claude-pc'?'https://claude.ai/scheduled-task/':R)+encodeURIComponent(t.u)}" target="_blank" rel="noopener">Mở việc này</a>`:''}</div>`).join(''):`<p class="empty">Phòng này không có việc tự động. ChatGPT nhận báo cáo từ Claude và giao việc mới.</p>`;
+  document.getElementById('tasks').innerHTML=r.tasks.length?r.tasks.map(t=>`<div class="card"><b>${esc(t.n)}</b><span class="st ${esc(t.st)}">${ST[t.st]}</span><div class="row"><span>Lịch: ${esc(t.t)}</span><span>Lần tới: ${esc(t.next)}</span></div><div class="note">${esc(t.note)} · ${esc(t.checked?new Date(t.checked).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}):t.st==="off"?"Đề xuất":stamp||"Chưa xác minh")}</div>${t.u?`<a class="open" href="${(t.source==='claude-pc'?'https://claude.ai/scheduled-task/':R)+encodeURIComponent(t.u)}" target="_blank" rel="noopener">Mở việc này</a>`:''}</div>`).join(''):`<p class="empty">Phòng này không có việc tự động. ChatGPT nhận báo cáo từ Claude và giao việc mới.</p>`;
   byId('agcard').hidden=r!==ag;
   byId('agtools').hidden=r!==ag||member.role!=='owner';
   if(r===ag){byId('tasks').replaceChildren();byId('who').textContent=ag.who;refreshAg()}
@@ -216,8 +223,8 @@ function panel(){
   document.getElementById('c-'+sel).scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
 }
 const all=rooms.flatMap(r=>r.tasks),cnt=k=>all.filter(t=>t.st===k).length;
-document.getElementById('sum').setAttribute('aria-label','Thống kê công việc gốc, không tính lượt kiểm tra web');
-document.getElementById('sum').innerHTML=[['Có liên kết',all.filter(t=>t.u).length],['Đã xác minh',cnt('ok')],['Cần để ý',cnt('warn')],['Chưa chạy lần đầu',cnt('wait')],['Chưa tạo',cnt('off')]].map(([l,v])=>`<span><b>${v}</b>${l}</span>`).join('');
+document.getElementById('sum').setAttribute('aria-label','Thống kê lịch và đề xuất hiện tại, không tính lượt kiểm tra web');
+document.getElementById('sum').innerHTML=[['Lịch theo dõi',scheduled.length],['Tạm dừng',cnt('paused')],['Chưa xác định',cnt('unknown')],['Đã xác minh',cnt('ok')],['Cần để ý',cnt('warn')],['Chưa chạy lần đầu',cnt('wait')],['Chưa tạo',cnt('off')]].map(([l,v])=>`<span><b>${v}</b>${l}</span>`).join('');
 panel();
 if(sel!==ag.id)refreshAg();
 // Keep status updates independent of graphics support.
@@ -286,7 +293,7 @@ rooms.forEach((r,i)=>{
   box(W,.06,.12,r.color,0,1.64,-D/2,g);
   const people=[];
   if(r.boss)people.push({st:r.id==='kh'?'boss2':'boss',big:true});
-  r.tasks.forEach(t=>people.push({st:t.st}));
+  r.tasks.forEach(t=>people.push({st:t.st==='paused'?'off':t.st==='unknown'?'warn':t.st}));
   people.forEach((p,i)=>{const [x,z]=r.boss&&i===0?[0,-1.1]:spots[(r.boss?i+(i>=1?2:0):i)%6];worker(g,x,z,p.st,p.big)});
   const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.18,.36,12),M(0xf2f2f2));pot.position.set(W/2-.45,.2,D/2-.45);g.add(pot);
   const leaf=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),M(0x2f9e6a));leaf.position.set(W/2-.45,.72,D/2-.45);leaf.castShadow=true;g.add(leaf);
