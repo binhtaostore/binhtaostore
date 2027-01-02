@@ -146,9 +146,20 @@ const R='https://claude.ai/code/routines/';
 const ST={paused:'Tạm dừng',unknown:'Chưa xác định',ok:'Đã xác minh',warn:'Cần để ý',wait:'Chưa chạy lần đầu',off:'Chưa tạo'};
 function start(rooms,stamp,sync,syncCount){
 // Keep historical one-off records in storage, outside the current roster.
-rooms=rooms.map(r=>({...r,tasks:r.tasks.filter(t=>!t.archived).map(t=>
- t.code==='paused'||t.code==='unknown'?{...t,st:t.code}:t)}));
+rooms=rooms.map(r=>({...r,tasks:r.tasks.filter(t=>!t.archived).map(t=>({...t}))}));
 const scheduled=rooms.flatMap(r=>r.tasks).filter(t=>t.u);
+// Only a complete, persisted snapshot proves receipt. Do not infer outcomes for other jobs.
+function receipt(rows,at,count){
+  return Boolean(at)&&count===rows.length&&new Set(rows.map(t=>t.u)).size===count&&
+    rows.every(t=>t.checked===at);
+}
+function shownState(t,received){
+  if(t.code==='paused'||t.code==='unknown')return t.code;
+  if(t.isSync===true&&t.code==='running'&&received)return 'ok';
+  return t.st;
+}
+const received=receipt(scheduled,sync,syncCount);
+for(const t of scheduled)t.st=shownState(t,received);
 function paintStamp(){
 const checked=scheduled.filter(t=>sync&&t.checked===sync).length;
 document.getElementById('stamp').textContent=sync?
@@ -218,7 +229,7 @@ function panel(keepPosition=false){
   document.getElementById('dot').style.background=r.color;
   document.getElementById('rname').textContent=r.name;
   document.getElementById('who').textContent=r.who;
-  document.getElementById('tasks').innerHTML=r.tasks.length?r.tasks.map(t=>`<div class="card"><b>${esc(t.n)}</b><span class="st ${esc(t.st)}">${ST[t.st]}</span><div class="row"><span>Lịch: ${esc(t.t)}</span><span>Lần tới: ${esc(t.next)}</span></div><div class="note">${esc(t.note)} · ${esc(t.checked?new Date(t.checked).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}):t.st==="off"?"Đề xuất":stamp||"Chưa xác minh")}</div>${t.u?`<a class="open" href="${(t.source==='claude-pc'?'https://claude.ai/scheduled-task/':R)+encodeURIComponent(t.u)}" target="_blank" rel="noopener">Mở việc này</a>`:''}</div>`).join(''):`<p class="empty">Phòng này không có việc tự động. ChatGPT nhận báo cáo từ Claude và giao việc mới.</p>`;
+  document.getElementById('tasks').innerHTML=r.tasks.length?r.tasks.map(t=>`<div class="card"><b>${esc(t.n)}</b><span class="st ${esc(t.st)}">${t.isSync&&t.code==='running'&&t.st==='ok'?'Đã đồng bộ':ST[t.st]}</span><div class="row"><span>Lịch: ${esc(t.t)}</span><span>Lần tới: ${esc(t.next)}</span></div><div class="note">${esc(t.note)} · ${esc(t.checked?new Date(t.checked).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}):t.st==="off"?"Đề xuất":stamp||"Chưa xác minh")}</div>${t.u?`<a class="open" href="${(t.source==='claude-pc'?'https://claude.ai/scheduled-task/':R)+encodeURIComponent(t.u)}" target="_blank" rel="noopener">Mở việc này</a>`:''}</div>`).join(''):`<p class="empty">Phòng này không có việc tự động. ChatGPT nhận báo cáo từ Claude và giao việc mới.</p>`;
   byId('agcard').hidden=r!==ag;
   byId('agtools').hidden=r!==ag||member.role!=='owner';
   if(r===ag){byId('tasks').replaceChildren();byId('who').textContent=ag.who;refreshAg()}
@@ -247,9 +258,11 @@ async function refreshOffice(){
     const byCode=new Map(incoming.map(t=>[t.u,t]));
     if(byCode.size!==scheduled.length||incoming.length!==byCode.size||
        scheduled.some(t=>!byCode.has(t.u)||!Object.hasOwn(ST,byCode.get(t.u).st)))return;
+    const saved=receipt(incoming,payload.sync,payload.syncCount);
     for(const t of scheduled){
       const row=byCode.get(t.u);
-      t.st=row.code==='paused'||row.code==='unknown'?row.code:row.st;
+      t.st=shownState(row,saved);
+      t.code=row.code;
       t.next=row.next;
       t.note=row.note;
       t.checked=row.checked;
