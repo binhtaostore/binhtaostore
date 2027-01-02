@@ -149,10 +149,13 @@ function start(rooms,stamp,sync,syncCount){
 rooms=rooms.map(r=>({...r,tasks:r.tasks.filter(t=>!t.archived).map(t=>
  t.code==='paused'||t.code==='unknown'?{...t,st:t.code}:t)}));
 const scheduled=rooms.flatMap(r=>r.tasks).filter(t=>t.u);
+function paintStamp(){
 const checked=scheduled.filter(t=>sync&&t.checked===sync).length;
 document.getElementById('stamp').textContent=sync?
  'Claude · '+Math.min(checked,syncCount??checked)+'/'+scheduled.length+' lịch đồng bộ lúc '+new Date(sync).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):
  'Bản gốc '+(stamp||'chưa rõ giờ');
+}
+paintStamp();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ag={id:'bt-antigravity',name:'Phòng Công nghệ',color:'#0d9389',boss:'Antigravity',
  who:'Google Antigravity · Kiểm tra trang chủ cửa hàng từ thiết bị đã ghép.',tasks:[]};
@@ -210,7 +213,7 @@ let sel=window.location.hash==='#antigravity'?ag.id:rooms.find(r=>r.id==='cs')?.
 const chips=document.getElementById('chips');
 chips.innerHTML=rooms.map(r=>`<button id="c-${esc(r.id)}" data-id="${esc(r.id)}" aria-pressed="false">${esc(r.name.replace('Phòng ','').replace('Văn phòng ','VP '))}</button>`).join('');
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)});
-function panel(){
+function panel(keepPosition=false){
   const r=rooms.find(x=>x.id===sel);
   document.getElementById('dot').style.background=r.color;
   document.getElementById('rname').textContent=r.name;
@@ -220,15 +223,48 @@ function panel(){
   byId('agtools').hidden=r!==ag||member.role!=='owner';
   if(r===ag){byId('tasks').replaceChildren();byId('who').textContent=ag.who;refreshAg()}
   for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.id===sel);
-  document.getElementById('c-'+sel).scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+  if(!keepPosition)document.getElementById('c-'+sel).scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
 }
 const all=rooms.flatMap(r=>r.tasks),cnt=k=>all.filter(t=>t.st===k).length;
+function paintCounts(){
 document.getElementById('sum').setAttribute('aria-label','Thống kê lịch và đề xuất hiện tại, không tính lượt kiểm tra web');
 document.getElementById('sum').innerHTML=[['Lịch theo dõi',scheduled.length],['Tạm dừng',cnt('paused')],['Chưa xác định',cnt('unknown')],['Đã xác minh',cnt('ok')],['Cần để ý',cnt('warn')],['Chưa chạy lần đầu',cnt('wait')],['Chưa tạo',cnt('off')]].map(([l,v])=>`<span><b>${v}</b>${l}</span>`).join('');
+}
+paintCounts();
 panel();
 if(sel!==ag.id)refreshAg();
 // Keep status updates independent of graphics support.
-const refreshVisible=()=>{if(!document.hidden)refreshAg()};
+const drawStatus=s=>s==='paused'?'off':s==='unknown'?'warn':s;
+const workerUpdates=new Map();
+let reading=false;
+async function refreshOffice(){
+  if(reading)return;
+  reading=true;
+  try{
+    const {payload}=await loadDoc('office');
+    if(!payload?.sync||payload.sync===sync||!Array.isArray(payload.rooms))return;
+    const incoming=payload.rooms.flatMap(r=>r.tasks).filter(t=>t.u&&!t.archived);
+    const byCode=new Map(incoming.map(t=>[t.u,t]));
+    if(byCode.size!==scheduled.length||incoming.length!==byCode.size||
+       scheduled.some(t=>!byCode.has(t.u)||!Object.hasOwn(ST,byCode.get(t.u).st)))return;
+    for(const t of scheduled){
+      const row=byCode.get(t.u);
+      t.st=row.code==='paused'||row.code==='unknown'?row.code:row.st;
+      t.next=row.next;
+      t.note=row.note;
+      t.checked=row.checked;
+      workerUpdates.get(t.u)?.(drawStatus(t.st));
+    }
+    sync=payload.sync;
+    syncCount=payload.syncCount;
+    paintStamp();
+    paintCounts();
+    if(sel!==ag.id)panel(true);
+  }catch{
+    // Leave the last verified timestamp visible until the next successful read.
+  }finally{reading=false}
+}
+const refreshVisible=()=>{if(!document.hidden){refreshAg();refreshOffice()}};
 window.setInterval(refreshVisible,60000);
 document.addEventListener('visibilitychange',refreshVisible);
 
@@ -270,19 +306,37 @@ const glass=new THREE.MeshStandardMaterial({color:0xcfe6ee,transparent:true,opac
 const alu=0xd6d8db;
 const floors=[],workers=[],W=6.2,D=5.6;
 const spots=[[-1.9,-1.1],[0,-1.1],[1.9,-1.1],[-1.9,1.2],[0,1.2],[1.9,1.2]];
-function worker(g,x,z,st,big){
+function worker(g,x,z,st,big,id){
   const col=SC[st]??0xff2e7e,s=big?1.25:1;
   box(1.4*s,.06,.72*s,0xdcc29a,x,.72,z,g);                                    // mặt bàn gỗ sồi
   [[-.6,0],[.6,0]].forEach(([a,b])=>box(.05,.7,.6*s,alu,x+a*s,.36,z,g));
   box(.05,.22,.05,alu,x,.85,z-.2*s,g);const mon=box(.66*s,.42*s,.04,0xe4e6e8,x,1.1,z-.2*s,g);
-  box(.6*s,.36*s,.01,st==='off'?0x2a2a2a:col,x,1.12,z-.175*s,g).material=new THREE.MeshStandardMaterial({color:0x111111,emissive:st==='off'?0x000000:col,emissiveIntensity:.6});
+  const screen=box(.6*s,.36*s,.01,st==='off'?0x2a2a2a:col,x,1.12,z-.175*s,g).material=new THREE.MeshStandardMaterial({color:0x111111,emissive:st==='off'?0x000000:col,emissiveIntensity:.6});
   const w=new THREE.Group();w.position.set(x,0,z+.62*s);
   const body=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.26*s,.62*s,16),M(col));body.position.y=.62*s;body.castShadow=true;w.add(body);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.2*s,20,14),M(st==='off'?0xc5cfd4:0xf3f6f7));head.position.y=1.12*s;head.castShadow=true;w.add(head);
   const eye=new THREE.Mesh(new THREE.BoxGeometry(.22*s,.05,.02),new THREE.MeshBasicMaterial({color:st==='off'?0x8a99a3:0x1d1d1f}));eye.position.set(0,1.14*s,-.19*s);w.add(eye);
   box(.5*s,.07,.5*s,0xf2f2f2,0,.38,.12,w);box(.5*s,.5*s,.06,0xf2f2f2,0,.62,.36*s,w);   // ghế trắng
-  if(st==='off'){body.material.transparent=head.material.transparent=true;body.material.opacity=head.material.opacity=.45}
-  g.add(w);workers.push({w,st,ph:Math.random()*14,x:w.position.x,z:w.position.z,walk:st==='ok'||st==='boss'||st==='wait'});
+  const actor={w,ph:Math.random()*14,x:w.position.x,z:w.position.z};
+  function update(state){
+    if(actor.st===state)return;
+    const off=state==='off',tone=SC[state]??0xff2e7e;
+    actor.st=state;
+    actor.walk=['ok','boss','wait'].includes(state);
+    screen.emissive.setHex(off?0x000000:tone);
+    body.material.color.setHex(tone);
+    head.material.color.setHex(off?0xc5cfd4:0xf3f6f7);
+    eye.material.color.setHex(off?0x8a99a3:0x1d1d1f);
+    for(const obj of [head,body]){
+      obj.material.transparent=off;
+      obj.material.opacity=off ? .45 : 1;
+      obj.material.needsUpdate=true;
+    }
+  }
+  update(st);
+  if(id)workerUpdates.set(id,update);
+  g.add(w);
+  workers.push(actor);
 }
 rooms.forEach((r,i)=>{
   const A=i/rooms.length*Math.PI*2+Math.PI;r.x=RR*Math.sin(A);r.z=RR*Math.cos(A);r.A=A;
@@ -293,8 +347,8 @@ rooms.forEach((r,i)=>{
   box(W,.06,.12,r.color,0,1.64,-D/2,g);
   const people=[];
   if(r.boss)people.push({st:r.id==='kh'?'boss2':'boss',big:true});
-  r.tasks.forEach(t=>people.push({st:t.st==='paused'?'off':t.st==='unknown'?'warn':t.st}));
-  people.forEach((p,i)=>{const [x,z]=r.boss&&i===0?[0,-1.1]:spots[(r.boss?i+(i>=1?2:0):i)%6];worker(g,x,z,p.st,p.big)});
+  r.tasks.forEach(t=>people.push({st:drawStatus(t.st),id:t.u}));
+  people.forEach((p,i)=>{const [x,z]=r.boss&&i===0?[0,-1.1]:spots[(r.boss?i+(i>=1?2:0):i)%6];worker(g,x,z,p.st,p.big,p.id)});
   const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.18,.36,12),M(0xf2f2f2));pot.position.set(W/2-.45,.2,D/2-.45);g.add(pot);
   const leaf=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),M(0x2f9e6a));leaf.position.set(W/2-.45,.72,D/2-.45);leaf.castShadow=true;g.add(leaf);
   const t=document.createElement('div');t.className='tag';t.dataset.id=r.id;
